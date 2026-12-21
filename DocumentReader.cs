@@ -24,7 +24,7 @@ namespace Your_Maid
         {
             cancel.ThrowIfCancellationRequested();
             if (text.Length > MaxChars)
-                throw new InvalidDataException("文字超过 100 万字符，请拆分文件。");
+                throw new InvalidDataException(L10n.Get("Million"));
         }
 
         internal static string Read(string path, CancellationToken token)
@@ -32,8 +32,8 @@ namespace Your_Maid
             var parser = new DocumentReader(token);
             using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
-                if (file.Length > 32L * 1024 * 1024) throw new InvalidDataException("文件超过 32 MB，请先拆分。");
-                if (file.Length == 0) throw new InvalidDataException("文件为空。");
+                if (file.Length > 32L * 1024 * 1024) throw new InvalidDataException(L10n.Get("Size"));
+                if (file.Length == 0) throw new InvalidDataException(L10n.Get("Empty"));
                 string ext = Path.GetExtension(path).ToLowerInvariant();
                 if (ext == ".docx" || ext == ".xlsx" || ext == ".xlsm" || ext == ".xlsb")
                 {
@@ -41,7 +41,7 @@ namespace Your_Maid
                     {
                         long remaining = 128L * 1024 * 1024;
                         foreach (var entry in zip.Entries)
-                            if ((remaining -= entry.Length) < 0) throw new InvalidDataException("解压后内容过大，请拆分文件。");
+                            if ((remaining -= entry.Length) < 0) throw new InvalidDataException(L10n.Get("Unzip"));
                         if (ext == ".docx") parser.WordXml(zip);
                     }
                     file.Position = 0;
@@ -69,19 +69,19 @@ namespace Your_Maid
                     case ".txt": case ".csv": case ".tsv": case ".md":
                         parser.Plain(file);
                         break;
-                    default: throw new InvalidDataException("请添加 Word、Excel、PDF 或文本文件。");
+                    default: throw new InvalidDataException(L10n.Get("Format"));
                 }
             }
             parser.CheckSize();
             var result = parser.text.ToString().Trim();
-            if (result.Length == 0) throw new InvalidDataException("没有可读取的文字。");
+            if (result.Length == 0) throw new InvalidDataException(L10n.Get("NoText"));
             return result;
         }
 
         private void WordXml(ZipArchive zip)
         {
             var part = zip.GetEntry("word/document.xml");
-            if (part == null) throw new InvalidDataException("未找到 Word 正文。");
+            if (part == null) throw new InvalidDataException(L10n.Get("Word"));
             var options = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit,
                 XmlResolver = null, MaxCharactersInDocument = 32000000 };
             using (var data = part.Open())
@@ -123,7 +123,7 @@ namespace Your_Maid
                             if (col > 0) row.Append('\t');
                             if (value is DateTime date) row.Append(date.ToString("yyyy-MM-dd HH:mm:ss"));
                             else row.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
-                            if (row.Length > MaxChars) throw new InvalidDataException("单行过长，请拆分表格。");
+                            if (row.Length > MaxChars) throw new InvalidDataException(L10n.Get("Row"));
                         }
                         var line = row.ToString().TrimEnd();
                         if (line.Length == 0) continue;
@@ -146,13 +146,13 @@ namespace Your_Maid
                     if (!string.IsNullOrWhiteSpace(content))
                         text.AppendLine("【第 " + page.Number + " 页】").AppendLine(content);
                 }
-                if (text.Length == 0) throw new InvalidDataException("PDF 无文字层，扫描件请先进行 OCR 识别。");
+                if (text.Length == 0) throw new InvalidDataException(L10n.Get("Ocr"));
             }
         }
 
         private void Plain(Stream file)
         {
-            if (file.Length > MaxChars * 4) throw new InvalidDataException("文本过长，请拆分文件。");
+            if (file.Length > MaxChars * 4) throw new InvalidDataException(L10n.Get("Long"));
             string value;
             try
             {
@@ -165,7 +165,7 @@ namespace Your_Maid
                 using (var reader = new StreamReader(file, Encoding.GetEncoding("GB18030")))
                     value = reader.ReadToEnd();
             }
-            if (value.Contains("\0")) throw new InvalidDataException("无法识别文本编码，请另存为 UTF-8。");
+            if (value.Contains("\0")) throw new InvalidDataException(L10n.Get("Encoding"));
             using (var lines = new StringReader(value))
             {
                 int number = 0;

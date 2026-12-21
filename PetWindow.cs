@@ -28,13 +28,19 @@ namespace Your_Maid
         private bool doubleClick;
         private ChatWindow chat;
         private readonly InferenceEngine engine = new InferenceEngine();
+        private readonly TextBlock greetingText = new TextBlock
+        {
+            FontSize = 15, FontFamily = new FontFamily("Microsoft YaHei UI"), Foreground = Brushes.Maroon
+        };
         private readonly Popup bubble = new Popup();
         private readonly BitmapImage greeting = new BitmapImage(new Uri("pack://application:,,,/Assets/Greet.png"));
 
         [STAThread]
         public static void Main()
         {
-            new Application { ShutdownMode = ShutdownMode.OnMainWindowClose }.Run(new PetWindow());
+            var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+            L10n.Refresh();
+            app.Run(new PetWindow());
         }
 
         public PetWindow()
@@ -57,8 +63,7 @@ namespace Your_Maid
                 Background = Brushes.LavenderBlush, BorderBrush = Brushes.PaleVioletRed,
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(15),
                 Padding = new Thickness(12, 8, 12, 8),
-                Child = new TextBlock { Text = "主人有需要帮助的事吗？", FontSize = 15,
-                    FontFamily = new FontFamily("Microsoft YaHei UI"), Foreground = Brushes.Maroon }
+                Child = greetingText
             });
             panel.Children.Add(new System.Windows.Shapes.Polygon
             {
@@ -70,7 +75,7 @@ namespace Your_Maid
             bubble.Placement = PlacementMode.Top;
             bubble.AllowsTransparency = true;
             bubble.IsHitTestVisible = false;
-            pet.MouseEnter += (s, e) => { PauseWalk(); SetGreeting(true); };
+            pet.MouseEnter += (s, e) => { PauseWalk(); CheckHead(e.GetPosition(this)); };
             pet.MouseLeave += (s, e) => SetGreeting(false);
             pet.RenderTransformOrigin = new Point(0.5, 0.5);
             pet.RenderTransform = facing;
@@ -119,7 +124,8 @@ namespace Your_Maid
             };
             pet.LostMouseCapture += (s, e) => EndDrag();
 
-            var exit = new MenuItem { Header = "退出桌宠" };
+            var exit = new MenuItem();
+            exit.Tag = "Exit";
             exit.Click += (s, e) => Close();
             pet.ContextMenu = new ContextMenu { Items = { exit } };
             ConfigureWandering();
@@ -133,25 +139,43 @@ namespace Your_Maid
             if (dragging) return;
             PauseWalk();
             bubble.IsOpen = false;
-            peeking = sleeping && pet.IsMouseOver;
-            frameIndex = peeking ? 12 : 0;
+            peeking = false;
+            frameIndex = 0;
             ShowNextFrame();
             timer.Start();
+            if (pet.IsMouseOver) CheckHead(Mouse.GetPosition(this));
+        }
+
+        // Normalized head bounds for the upright and reclining artwork.
+        internal static bool OverHead(Point p, bool asleep)
+        {
+            return asleep ? new Rect(.38, .30, .56, .66).Contains(p)
+                          : new Rect(.23, 0, .54, .57).Contains(p);
+        }
+
+        private void CheckHead(Point position)
+        {
+            SetGreeting(OverHead(new Point(position.X / Width, position.Y / Height), sleeping));
         }
 
         private void SetGreeting(bool visible)
         {
-            if (sleeping && !dragging)
+            if (dragging || visible == bubble.IsOpen) return;
+            if (visible)
             {
-                if (peeking == visible) return;
+                greetingText.Text = L10n.Get("Pet");
+                bubble.HorizontalOffset = sleeping ? Width * .16 : 0;
+                bubble.VerticalOffset = sleeping ? Height * .28 : 0;
+            }
+            bubble.IsOpen = visible;
+            if (sleeping)
+            {
                 peeking = visible;
                 frameIndex = visible ? 12 : 0;
                 ShowNextFrame();
                 timer.Start();
                 return;
             }
-            if (dragging || visible == bubble.IsOpen) return;
-            bubble.IsOpen = visible;
             if (visible)
             {
                 timer.Stop();
@@ -218,7 +242,11 @@ namespace Your_Maid
 
         private void OnPetMove(object sender, MouseEventArgs e)
         {
-            if (!press.HasValue) return;
+            if (!press.HasValue)
+            {
+                CheckHead(e.GetPosition(this));
+                return;
+            }
             if (e.LeftButton != MouseButtonState.Pressed)
             {
                 pet.ReleaseMouseCapture();
@@ -271,6 +299,7 @@ namespace Your_Maid
             ShowNextFrame();
             timer.Start();
             KeepOnScreen();
+            if (pet.IsMouseOver) CheckHead(Mouse.GetPosition(this));
         }
 
         private void KeepOnScreen()

@@ -1,0 +1,59 @@
+<Window x:Class="Your_Maid.SettingsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="{DynamicResource Ui.SettingsTitle}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ Width="510" SizeToContent="Height" ResizeMode="NoResize" Background="#FFF1F6"
+ FontFamily="Microsoft YaHei UI" FontSize="16" Foreground="#502038">
+ <Window.Resources>
+  <Style TargetType="RadioButton">
+   <Setter Property="Padding" Value="8,3"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Margin" Value="0,4"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Width" Value="112"/>
+   <Setter Property="Height" Value="38"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Background="{TemplateBinding Background}" CornerRadius="9">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+ <StackPanel Margin="24,20">
+  <TextBlock Text="{DynamicResource Ui.Language}" FontWeight="Bold" FontSize="18"/>
+  <ComboBox x:Name="LanguageChoice" Margin="0,10,0,0" Padding="9,6" SelectionChanged="PreviewGreeting"
+            AutomationProperties.Name="{DynamicResource Ui.Language}">
+   <ComboBoxItem Content="{DynamicResource Ui.Auto}"/>
+   <ComboBoxItem>简体中文</ComboBoxItem>
+   <ComboBoxItem>English</ComboBoxItem>
+   <ComboBoxItem>日本語</ComboBoxItem>
+   <ComboBoxItem>Español</ComboBoxItem>
+   <ComboBoxItem>Français</ComboBoxItem>
+  </ComboBox>
+  <TextBlock x:Name="Sample" Margin="2,8,0,20" Foreground="#A52E5B"/>
+  <TextBlock Text="{DynamicResource Ui.Performance}" FontWeight="Bold" FontSize="18"/>
+  <Border Background="White" CornerRadius="12" Padding="14,8" Margin="0,10,0,8">
+   <StackPanel>
+    <RadioButton x:Name="Eco"><TextBlock Text="{DynamicResource Ui.Eco}" TextWrapping="Wrap"/></RadioButton>
+    <RadioButton x:Name="Balanced"><TextBlock Text="{DynamicResource Ui.Balanced}" TextWrapping="Wrap"/></RadioButton>
+    <RadioButton x:Name="High"><TextBlock Text="{DynamicResource Ui.High}" TextWrapping="Wrap"/></RadioButton>
+   </StackPanel>
+  </Border>
+  <TextBlock Text="{DynamicResource Ui.Reload}" TextWrapping="Wrap" Foreground="#775569" FontSize="14"/>
+  <CheckBox x:Name="Large" Content="{DynamicResource Ui.Large}" VerticalContentAlignment="Center" Margin="0,20"/>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button IsCancel="True" Content="{DynamicResource Ui.Cancel}" Background="White" Foreground="#85244A" Margin="0,0,10,0"/>
+   <Button IsDefault="True" Content="{DynamicResource Ui.Save}" Click="Save" Background="#BB275E" Foreground="White"/>
+  </StackPanel>
+ </StackPanel>
+</Window>

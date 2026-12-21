@@ -17,11 +17,13 @@ namespace Your_Maid
         private void ConfigureWandering()
         {
             var menu = pet.ContextMenu;
-            var toggle = new MenuItem { Header = "桌面闲逛", IsCheckable = true, IsChecked = true };
-            var distance = new MenuItem { Header = "鼠标避让距离" };
+            var toggle = new MenuItem { IsCheckable = true, IsChecked = true };
+            toggle.Tag = "Walk";
+            var distance = new MenuItem();
+            distance.Tag = "Distance";
             foreach (int pixels in new[] { 100, 180, 300, 450 })
             {
-                var item = new MenuItem { Header = pixels + " 像素", IsCheckable = true, IsChecked = pixels == clearance };
+                var item = new MenuItem { Header = pixels + " px", IsCheckable = true, IsChecked = pixels == clearance };
                 item.Click += (s, e) =>
                 {
                     clearance = pixels;
@@ -32,7 +34,8 @@ namespace Your_Maid
             menu.Items.Insert(0, toggle);
             menu.Items.Insert(1, distance);
             menu.Items.Insert(2, new Separator());
-            menu.Opened += (s, e) => PauseWalk();
+            L10n.UpdateMenu(menu);
+            menu.Opened += (s, e) => { L10n.UpdateMenu(menu); PauseWalk(); };
             toggle.Click += (s, e) =>
             {
                 PauseWalk();

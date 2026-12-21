@@ -46,9 +46,9 @@ namespace Your_Maid
             Changed?.Invoke(value);
         }
 
-        private async Task StartAsync(CancellationToken token)
+        private async Task StartAsync(CancellationToken token, Performance mode)
         {
-            if (process != null && !process.HasExited) return;
+            if (process != null && !process.HasExited && Profile.Mode == mode) return;
             ReleaseServer();
             string root = AppDomain.CurrentDomain.BaseDirectory;
             const string model = @"Models\Qwen3.5-4B-Q4_K_M.gguf";
@@ -56,14 +56,14 @@ namespace Your_Maid
             // Debug and Release builds share the project's original weights.
             if (!File.Exists(path) && Directory.GetParent(root.TrimEnd('\\'))?.Name == "bin")
                 path = Path.GetFullPath(Path.Combine(root, @"..\..", model));
-            if (!File.Exists(path)) throw new FileNotFoundException("找不到本地模型。", path);
+            if (!File.Exists(path)) throw new FileNotFoundException(L10n.Get("Model"), path);
             var exe = Path.Combine(root, @"Runtime\llama\llama-server.exe");
-            if (!File.Exists(exe)) throw new FileNotFoundException("找不到本地引擎。", exe);
+            if (!File.Exists(exe)) throw new FileNotFoundException(L10n.Get("Engine"), exe);
             if (!gpuFailed && File.Exists(Path.Combine(Path.GetDirectoryName(exe), "ggml-vulkan.dll")))
             {
                 try
                 {
-                    await LaunchAsync(exe, path, InferenceProfile.Detect(true), token);
+                    await LaunchAsync(exe, path, InferenceProfile.Detect(true, mode), token);
                     return;
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested &&
@@ -74,7 +74,7 @@ namespace Your_Maid
                 }
             }
             token.ThrowIfCancellationRequested();
-            await LaunchAsync(exe, path, InferenceProfile.Detect(false), token);
+            await LaunchAsync(exe, path, InferenceProfile.Detect(false, mode), token);
         }
 
         private async Task LaunchAsync(string exe, string path, InferenceProfile profile, CancellationToken token)
@@ -122,7 +122,7 @@ namespace Your_Maid
                     }
                     catch (HttpRequestException) { /* Still binding the local port. */ }
                 }
-                throw new InvalidOperationException("本地引擎启动失败。");
+                throw new InvalidOperationException(L10n.Get("StartError"));
             }
         }
 
@@ -135,7 +135,7 @@ namespace Your_Maid
         {
             var json = new JavaScriptSerializer();
             var body = json.Serialize(new { content = text, add_special = false });
-            if (client == null) throw new InvalidOperationException("本地引擎尚未就绪，请重试。");
+            if (client == null) throw new InvalidOperationException(L10n.Get("NotReady"));
             using (var data = new StringContent(body, Encoding.UTF8, "application/json"))
             using (var response = await client.PostAsync("tokenize", data, token))
             {
@@ -154,7 +154,7 @@ namespace Your_Maid
                 using (var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token))
                 {
                     if (response.StatusCode == HttpStatusCode.BadRequest)
-                        throw new ArgumentException("输入或对话过长，请缩短内容或重新打开聊天。");
+                        throw new ArgumentException(L10n.Get("TooLong"));
                     response.EnsureSuccessStatusCode();
                     // Framework's ReadLineAsync has no token. Close the response to interrupt a pending read.
                     using (token.Register(response.Dispose))
@@ -194,7 +194,9 @@ namespace Your_Maid
             try
             {
                 lifetime.Token.ThrowIfCancellationRequested();
-                await StartAsync(request.Token);
+                // A prepared message retains its profile even if settings change during file reading.
+                var mode = body == null ? Preferences.Mode : Profile?.Mode ?? Preferences.Mode;
+                await StartAsync(request.Token, mode);
                 if (body == null) return;
                 request.Token.ThrowIfCancellationRequested();
                 SetState(EngineState.Generating);
@@ -211,7 +213,7 @@ namespace Your_Maid
                     // Never replay an answer once the user has seen any of it.
                     if (started) throw;
                     ReleaseServer();
-                    await StartAsync(request.Token);
+                    await StartAsync(request.Token, mode);
                     SetState(EngineState.Generating);
                     await ReadStreamAsync(body, append, request.Token);
                 }
@@ -225,7 +227,7 @@ namespace Your_Maid
             catch (Exception ex)
             {
                 if (!lifetime.IsCancellationRequested) Stop(true);
-                throw new InvalidOperationException("本地引擎暂不可用，请检查模型和运行库后重试。", ex);
+                throw new InvalidOperationException(L10n.Get("Unavailable"), ex);
             }
             finally
             {

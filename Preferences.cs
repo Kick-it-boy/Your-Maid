@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+
+namespace Your_Maid
+{
+    internal enum Performance { Eco, Balanced, High }
+    internal enum AppLanguage { System, Chinese, English, Japanese, Spanish, French }
+
+    internal static class Preferences
+    {
+        private static readonly string FileName = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Your-Maid", "preferences.txt");
+        internal static Performance Mode { get; private set; } = Performance.Balanced;
+        internal static AppLanguage Language { get; private set; }
+        internal static bool LargeText { get; private set; }
+
+        static Preferences()
+        {
+            try
+            {
+                if (!File.Exists(FileName)) return;
+                var lines = File.ReadAllLines(FileName);
+                if (lines.Length == 3 && Enum.TryParse(lines[0], out Performance mode)
+                    && Enum.IsDefined(typeof(Performance), mode)
+                    && Enum.TryParse(lines[1], out AppLanguage language)
+                    && Enum.IsDefined(typeof(AppLanguage), language)
+                    && bool.TryParse(lines[2], out bool large))
+                    Apply(mode, language, large);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        private static void Apply(Performance mode, AppLanguage language, bool large)
+        {
+            Mode = mode;
+            Language = language;
+            LargeText = large;
+        }
+
+        internal static void Save(Performance mode, AppLanguage language, bool large)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FileName));
+            File.WriteAllLines(FileName, new[] { mode.ToString(), language.ToString(), large.ToString() });
+            Apply(mode, language, large);
+        }
+    }
+}

@@ -2,7 +2,8 @@
 [Setup]
 AppId={{4D3FA320-F002-42F1-A27D-4B69F118B280}
 AppName=Your-Maid
-AppVersion=0.2.0
+AppVersion=0.3.0
+VersionInfoVersion=0.3.0.0
 DefaultDirName={localappdata}\Programs\Your-Maid
 DefaultGroupName=Your-Maid
 PrivilegesRequired=lowest
@@ -14,7 +15,7 @@ WizardStyle=modern dynamic
 SetupIconFile=..\Assets\Your-Maid.ico
 UninstallDisplayIcon={app}\Your-Maid.exe
 OutputDir=..\dist
-OutputBaseFilename=Your-Maid-0.2.0-win-x64-offline
+OutputBaseFilename=Your-Maid-0.3.0-win-x64-offline
 Compression=lzma2/fast
 SolidCompression=no
 DisableProgramGroupPage=yes

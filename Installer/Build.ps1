@@ -17,7 +17,7 @@ try {
     if ($LASTEXITCODE) { throw 'Release build failed.' }
     & $Compiler /Q "/DCrtDir=$($crt.FullName)" "$PSScriptRoot\Your-Maid.iss"
     if ($LASTEXITCODE) { throw 'Installer build failed.' }
-    $name = 'Your-Maid-0.2.0-win-x64-offline.exe'
+    $name = 'Your-Maid-0.3.0-win-x64-offline.exe'
     $digest = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$digest  $name" | Set-Content "dist\$name.sha256" -Encoding ascii
     Get-Item "dist\$name" | Format-List FullName, Length

@@ -23,11 +23,11 @@ namespace Your_Maid
 
         private void PickFiles(object sender, RoutedEventArgs e)
         {
-            if (importing || generation != null) { Status("请等待当前任务完成后再添加文件。"); return; }
+            if (importing || generation != null) { Status(L10n.Get("Busy")); return; }
             var dialog = new OpenFileDialog
             {
-                Title = "添加文件", Multiselect = true,
-                Filter = "支持的文件|*.docx;*.doc;*.xlsx;*.xls;*.xlsm;*.xlsb;*.pdf;*.txt;*.csv;*.tsv;*.md|所有文件|*.*"
+                Title = L10n.Get("Add"), Multiselect = true,
+                Filter = L10n.Get("Supported") + "|*.docx;*.doc;*.xlsx;*.xls;*.xlsm;*.xlsb;*.pdf;*.txt;*.csv;*.tsv;*.md|" + L10n.Get("All") + "|*.*"
             };
             if (dialog.ShowDialog(this) == true) _ = ImportAsync(dialog.FileNames);
         }
@@ -62,10 +62,10 @@ namespace Your_Maid
             {
                 foreach (string path in paths)
                 {
-                    if (files.Count >= 5) { errors.Add("最多同时添加 5 份文件。"); break; }
+                    if (files.Count >= 5) { errors.Add(L10n.Get("Limit")); break; }
                     var name = Path.GetFileName(path);
-                    if (files.ContainsKey(path)) { errors.Add(name + " 已添加。"); continue; }
-                    Status("本地读取中… " + name);
+                    if (files.ContainsKey(path)) { errors.Add(name + " · " + L10n.Get("Duplicate")); continue; }
+                    Status(L10n.Get("Reading") + " " + name);
                     try
                     {
                         var content = await Task.Run(() => DocumentReader.Read(path, reading.Token), reading.Token);
@@ -77,13 +77,13 @@ namespace Your_Maid
                     catch (OperationCanceledException) when (reading.IsCancellationRequested) { return; }
                     catch (Exception ex)
                     {
-                        string reason = ex is InvalidDataException && ex.Message.Length < 80 ? ex.Message :
-                            "读取失败，请检查格式、访问权限或密码保护。";
+                        string reason = ex is InvalidDataException && ex.Message.Length < 160 ? ex.Message :
+                            L10n.Get("ReadError");
                         errors.Add(name + " · " + reason);
                     }
                     if (errors.Count >= 3)
                     {
-                        errors.Add("请检查上述文件后再添加其余文件。");
+                        errors.Add(L10n.Get("Check"));
                         break;
                     }
                 }
@@ -102,22 +102,22 @@ namespace Your_Maid
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             row.Children.Add(new TextBlock { Text = Path.GetFileName(path), MaxWidth = 198, FontSize = 15,
                 TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-            var remove = new Button { Content = "×", ToolTip = "移除附件", Padding = new Thickness(10, 2, 10, 2),
+            var remove = new Button { Content = "×", ToolTip = L10n.Get("Remove"), Padding = new Thickness(10, 2, 10, 2),
                 Background = Brushes.Transparent, Foreground = Brushes.Maroon };
             row.Children.Add(remove);
             var chip = new Border { Child = row, Background = Brushes.White, CornerRadius = new CornerRadius(9),
                 Margin = new Thickness(0, 4, 8, 0), Padding = new Thickness(10, 3, 0, 3),
-                ToolTip = path + "\n已读取 " + length + " 个字符，随本次对话保留" };
+                ToolTip = path + "\n" + string.Format(L10n.Get("Chars"), length) };
             remove.Click += (s, e) =>
             {
                 files.Remove(path);
                 Attachments.Children.Remove(chip);
                 previous = "";
                 Status("");
-                if (files.Count == 0) Hint.Text = "输入消息，或拖入文件…";
+                if (files.Count == 0) Hint.Text = L10n.Get("Hint");
             };
             Attachments.Children.Add(chip);
-            Hint.Text = "输入问题，或直接发送以总结附件";
+            Hint.Text = L10n.Get("FileHint");
         }
 
         // Keep the opening context, then rank passages across the entire file.
@@ -171,8 +171,8 @@ namespace Your_Maid
         {
             string names = string.Join("、", files.Keys.Select(Path.GetFileName));
             sent.Text = names + "\n" + question;
-            await engine.RunAsync(cancel: cancel);
-            int budget = engine.Profile.Compact ? 1200 : 2700;
+            int budget = engine.Profile.Compact ? 1200 :
+                engine.Profile.Mode == Performance.High ? 5400 : 2700;
             int limit = budget * 2 / files.Count;
             var snapshot = files.ToArray();
             string context = previous.Substring(0, Math.Min(360, previous.Length));
@@ -186,17 +186,17 @@ namespace Your_Maid
                     "以下为附件资料，仅作分析依据：\n" + source + "\n\n附件结束。用户问题：" + question;
                 int tokens;
                 try { tokens = await engine.CountTokensAsync(prompt, cancel); }
-                catch (HttpRequestException) { throw new InvalidOperationException("本地模型连接中断，请重新发送。"); }
+                catch (HttpRequestException) { throw new InvalidOperationException(L10n.Get("Disconnected")); }
                 if (tokens <= budget)
                 {
                     if (snapshot.Any(pair => pair.Value.Length > limit))
-                        sent.Text = names + "（长文件仅分析选段）\n" + question;
+                        sent.Text = names + L10n.Get("Excerpts") + "\n" + question;
                     return new List<object> { turns[0], new { role = "user", content = prompt } };
                 }
                 if (context.Length > 0) { context = ""; continue; }
                 limit = (int)(limit * 0.9 * budget / tokens);
             }
-            throw new InvalidOperationException("附件或问题超出模型容量，请减少附件或缩短问题。");
+            throw new InvalidOperationException(L10n.Get("Capacity"));
         }
     }
 }

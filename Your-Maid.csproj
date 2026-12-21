@@ -49,6 +49,11 @@
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
     <Compile Include="PetWindow.cs" />
+    <Compile Include="VersionInfo.cs" />
+    <Compile Include="Preferences.cs" />
+    <Compile Include="Localization.cs" />
+    <Page Include="SettingsWindow.xaml" />
+    <Compile Include="SettingsWindow.xaml.cs" />
     <Compile Include="InferenceEngine.cs" />
     <Compile Include="InferenceProfile.cs" />
     <Compile Include="EngineJob.cs" />
