@@ -1,10 +1,14 @@
 # Your-Maid
 
-Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对话与附件分析。双击桌宠打开聊天，可拖入 Word、Excel、文字型 PDF 和文本文件。模型闲置五分钟自动卸载。详见[交互说明](INTERACTION.md)。
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.2.0 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)**
 
-![桌宠待机](Assets/Idle.gif)
+![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
-## 下载安装
+## 简体中文
+
+Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
+
+### 下载安装
 
 **[下载 Your-Maid v0.2.0 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.2.0)
 
@@ -12,7 +16,15 @@ Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对�
 
 本版未进行代码签名。安装包 SHA-256 为 `de34d73ecbdfbcf509c7d111e3849c9a11237aaa44aa926653d1f49b76f31420`。
 
-## 从源码运行
+### 开始使用
+
+- **分析文件**　拖入 Word、Excel、文字型 PDF 或文本文件。直接点击「发送」即可总结，也可以输入问题，例如「这份合同的付款日期是哪天？」
+- **核对答案**　长文件可能只分析选段。重要数据请对照原文确认，扫描件需先进行 OCR 识别。
+- **控制桌宠**　按 Esc 停止生成。右键桌宠可调整闲逛设置或退出。模型闲置五分钟后自动卸载，下次使用时重新加载。
+
+详见[交互说明](INTERACTION.md)。
+
+### 从源码运行
 
 1. 使用 Windows 10 1903 或更新版本的 x64 系统，安装 Visual Studio 2022 的 .NET 桌面开发工作负载和 .NET Framework 4.8 开发包。
 2. 从[魔搭社区](https://modelscope.cn/models/unsloth/Qwen3.5-4B-GGUF)或 [Hugging Face](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf) 下载量化模型，放到仓库根目录下的 `Models/Qwen3.5-4B-Q4_K_M.gguf`。权重和安装包不存入 Git。
@@ -20,7 +32,7 @@ Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对�
 
 模型 SHA-256 为 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`。
 
-## 构建离线安装包
+### 构建离线安装包
 
 安装 Visual Studio C++ x64 构建工具、VC143 CRT 和 Inno Setup 7。在仓库根目录运行以下 PowerShell 命令，将编译器路径替换为实际路径。
 
@@ -29,3 +41,49 @@ Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对�
 ```
 
 脚本校验模型并将安装包及 SHA-256 写入 `dist`。安装包包含权重、推理引擎和文档解析依赖，使用者无需单独安装 Ollama 或 Office。第三方组件见[许可说明](Installer/Notices.txt)。
+
+---
+
+## English
+
+Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
+
+### Download and install
+
+**[Download the v0.2.0 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.2.0)
+
+Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
+
+**The app interface is currently in Simplified Chinese.** You can type questions in English.
+
+This release is unsigned. Verify the installer’s SHA-256 before running it.
+
+`de34d73ecbdfbcf509c7d111e3849c9a11237aaa44aa926653d1f49b76f31420`
+
+### Getting started
+
+- **Analyze a file.** Drag a Word document, Excel workbook, text-based PDF, or plain text file into the chat. Click **发送** (Send) with an empty message to get a summary, or ask a question such as “When is payment due under this contract?”
+- **Check the answer.** For long files, the assistant may use selected passages. Verify important figures against the original. Scanned documents need OCR first.
+- **Control the assistant.** Press Esc to stop a response. Right-click the maid to adjust roaming or quit. The model unloads after five minutes of inactivity and reloads on demand.
+
+See the [interaction guide](INTERACTION.md) (in Chinese).
+
+### Run from source
+
+1. Install Visual Studio 2022 with the **.NET desktop development** workload and the .NET Framework 4.8 Developer Pack on a supported Windows system.
+2. Download the quantized model from [ModelScope](https://modelscope.cn/models/unsloth/Qwen3.5-4B-GGUF) or [Hugging Face](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf). Save it as `Models/Qwen3.5-4B-Q4_K_M.gguf` under the repository root. Git excludes the model weights and installer.
+3. Open `Your-Maid.sln`, restore NuGet packages, and run the project. The included [Windows x64 inference engine](Runtime/llama/VERSION.txt) supports Vulkan acceleration and CPU fallback.
+
+Model SHA-256: `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`
+
+### Build the offline installer
+
+Install the Visual Studio C++ x64 build tools, VC143 CRT, and Inno Setup 7. Run this PowerShell command from the repository root, adjusting the compiler path to match your installation.
+
+```powershell
+.\Installer\Build.ps1 -Compiler "C:\Program Files\Inno Setup 7\ISCC.exe"
+```
+
+The script verifies the model and writes the installer and its SHA-256 checksum to `dist`. See [third-party notices](Installer/Notices.txt) for component licenses.
+
+[返回顶部 / Back to top](#your-maid)
