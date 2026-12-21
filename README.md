@@ -4,6 +4,10 @@ Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对�
 
 ![桌宠待机](Assets/Idle.gif)
 
+## 下载安装
+
+Windows 离线安装包暂时下架。新的下载链接将发布在 [Releases](https://github.com/Kick-it-boy/Your-Maid/releases) 页面。GitHub 自动生成的源码压缩包不含模型，无法直接安装。
+
 ## 从源码运行
 
 1. 使用 Windows 10 1903 或更新版本的 x64 系统，安装 Visual Studio 2022 的 .NET 桌面开发工作负载和 .NET Framework 4.8 开发包。
