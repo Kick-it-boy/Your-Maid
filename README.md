@@ -1,6 +1,6 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.2.0 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.0 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.0-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
@@ -8,19 +8,19 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.0 源码更新
+### v0.3.0 更新内容
 
 - 在设置中选择简体中文、英语、日语、西班牙语或法语，默认跟随系统。切换语言会保留聊天记录，后续回复和附件摘要使用新语言。
 - 提供节能、均衡（默认）、高性能三档推理设置，可同时保存大号聊天文字偏好。
 - 鼠标移到桌宠头部时，闲逛和睡眠状态都会显示问候气泡。睡眠时问候不会加载模型。
 
-### 下载安装（v0.2.0）
+### 下载安装（v0.3.0）
 
-**[下载 Your-Maid v0.2.0 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.2.0)
+**[下载 Your-Maid v0.3.0 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.0-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.0)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-本版未进行代码签名。安装包 SHA-256 为 `de34d73ecbdfbcf509c7d111e3849c9a11237aaa44aa926653d1f49b76f31420`。
+本版未进行代码签名。安装包 SHA-256 为 `7e688c3eac265bfb8f2112e9f8c8ae88daaa243a4421870b9fe8ccc363cff092`。
 
 ### 开始使用
 
@@ -54,23 +54,23 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in the v0.3.0 source
+### What’s new in v0.3.0
 
 - Choose Simplified Chinese, English, Japanese, Spanish or French in Settings. The app follows your system language by default. Switching languages preserves chat history and changes the language of future replies and attachment summaries.
 - Choose Eco, Balanced (default) or High performance. The app remembers your preferences, including larger chat text.
 - Hover over the pet’s head for a greeting while it roams or sleeps. A sleeping pet can greet you without loading the model.
 
-### Download and install (v0.2.0)
+### Download and install (v0.3.0)
 
-**[Download the v0.2.0 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.2.0)
+**[Download the v0.3.0 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.0-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.0)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
-**The v0.2.0 installer has a Simplified Chinese interface.** You can type questions in English.
+Open **Settings → App language** to change the interface and default reply language.
 
 This release is unsigned. Verify the installer’s SHA-256 before running it.
 
-`de34d73ecbdfbcf509c7d111e3849c9a11237aaa44aa926653d1f49b76f31420`
+`7e688c3eac265bfb8f2112e9f8c8ae88daaa243a4421870b9fe8ccc363cff092`
 
 ### Getting started
 
