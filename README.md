@@ -6,7 +6,11 @@ Windows 桌面助手，使用 WPF、llama.cpp 和 Qwen3.5-4B 在本机完成对�
 
 ## 下载安装
 
-Windows 离线安装包暂时下架。新的下载链接将发布在 [Releases](https://github.com/Kick-it-boy/Your-Maid/releases) 页面。GitHub 自动生成的源码压缩包不含模型，无法直接安装。
+**[下载 Your-Maid v0.2.0 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.2.0-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.2.0)
+
+适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
+
+本版未进行代码签名。安装包 SHA-256 为 `de34d73ecbdfbcf509c7d111e3849c9a11237aaa44aa926653d1f49b76f31420`。
 
 ## 从源码运行
 
