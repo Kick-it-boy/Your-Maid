@@ -1,0 +1,17 @@
+Your-Maid 0.2.0 | Windows x64 offline edition
+
+Qwen3.5-4B by the Qwen team, distributed under Apache License 2.0.
+https://huggingface.co/Qwen/Qwen3.5-4B
+Q4_K_M GGUF quantization by Unsloth, redistributed unchanged.
+https://modelscope.cn/models/unsloth/Qwen3.5-4B-GGUF
+SHA-256 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+The license text is in Apache-2.0.txt.
+
+llama.cpp b13560 and LLVM OpenMP licenses are in Runtime\llama.
+Includes Microsoft Visual C++ Redistributable runtime components.
+Installer created with Inno Setup (https://jrsoftware.org/).
+
+Offline document readers
+PdfPig 0.1.16 (Apache 2.0, see Apache-2.0.txt and Readers/PdfPig-notices.txt)
+ExcelDataReader 3.9.0 and DocSharp.Binary.Doc/Common 0.21.0 (MIT, see Readers)
+Microsoft.Bcl.HashCode and System.* support libraries (MIT, see Readers/Dotnet.txt)

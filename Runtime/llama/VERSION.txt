@@ -1,0 +1,5 @@
+llama.cpp b13560 (Windows x64, Vulkan + CPU, pre-release)
+https://github.com/ggml-org/llama.cpp/releases/download/b13560/llama-b13560-bin-win-vulkan-x64.zip
+Archive SHA-256: 069dce1c951167d32887582c2f0d08078f71518ed7fed906c09eca5c639a8aa0
+MIT license: https://raw.githubusercontent.com/ggml-org/llama.cpp/b13560/LICENSE
+Only the local server and its runtime libraries are included.

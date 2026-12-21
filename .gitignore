@@ -1,0 +1,16 @@
+/.vs/
+/bin/
+/obj/
+/dist/
+/Models/
+/packages/
+*.gguf
+*.part
+*.user
+*.suo
+*.log
+*.pdb
+*.pfx
+*.key
+.env
+.env.*
