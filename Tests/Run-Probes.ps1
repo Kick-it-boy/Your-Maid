@@ -12,7 +12,8 @@ try {
             & "$fx\csc.exe" /nologo "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\PresentationCore.dll" /r:System.Xaml.dll "/out:$exe" "$PSScriptRoot\$probe.cs"
             if ($LASTEXITCODE) {throw "$probe compile failed"}
             Copy-Item -LiteralPath Your-Maid.exe.config -Destination "$exe.config"
-            & $exe
+            if ($probe -eq 'PetSizeProbe') { & $exe --update-start ([guid]::NewGuid().ToString('N')) }
+            else { & $exe }
             if ($LASTEXITCODE) {throw "$probe failed"}
         } finally {
             foreach ($item in $exe,"$exe.config") {

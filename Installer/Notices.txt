@@ -1,4 +1,4 @@
-Your-Maid 0.3.3 | Windows x64 offline edition
+Your-Maid | Windows x64 offline edition
 
 Qwen3.5-4B by the Qwen team, distributed under Apache License 2.0.
 https://huggingface.co/Qwen/Qwen3.5-4B

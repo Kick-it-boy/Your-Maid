@@ -1,5 +1,13 @@
 using System.Reflection;
 
-[assembly: AssemblyVersion("0.3.3.0")]
-[assembly: AssemblyFileVersion("0.3.3.0")]
-[assembly: AssemblyInformationalVersion("0.3.3")]
+[assembly: AssemblyVersion(Your_Maid.BuildVersion.Number + ".0")]
+[assembly: AssemblyFileVersion(Your_Maid.BuildVersion.Number + ".0")]
+[assembly: AssemblyInformationalVersion(Your_Maid.BuildVersion.Number)]
+
+namespace Your_Maid
+{
+    internal static class BuildVersion
+    {
+        internal const string Number = "0.3.4";
+    }
+}

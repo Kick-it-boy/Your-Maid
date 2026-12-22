@@ -1,6 +1,6 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.3 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.3-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.4 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.4-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
@@ -8,11 +8,18 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.3 更新内容
+### v0.3.4 更新内容
 
-- 在 **设置 → 常规 → 桌宠大小** 中选择小（96 × 96）、中（144 × 144）或大（192 × 192）。点击「保存」后立即生效，重启后保留选择。
-- 新安装和从旧版升级时默认使用小号，宽高各为原来的一半。想恢复原来的显示尺寸，请选择「大」。原始图片和动画分辨率保持不变。
-- 缩放时尽量保持脚底位置不变，靠近屏幕边缘时自动调整位置。尺寸设置支持简体中文、英语、日语、西班牙语和法语。
+**从 v0.3.3 或更早版本升级**　请先下载下方完整安装包，退出旧版，再安装到原目录。v0.3.4 是首个内置更新器的版本。
+
+- **自动检查**　默认每天联网检查一次。内网用户可在「设置 → 常规」中关闭自动检查并保存，也可以随时点击「检查更新」。离线聊天和文档分析不需要连接更新服务。
+- **按需下载**　更新窗口会显示版本、更新说明和预计下载量。点击「立即更新」后仅下载变化的文件，模型未变时无需重下。暂停或断网后，重新检查并点击「立即更新」即可续传。
+- **安装与恢复**　安装前请保存工作。应用会验证更新索引签名和文件完整性，自动退出并重启。若新版启动失败，会尝试回滚。更新中断后，再次打开应用可触发恢复。
+- 更新提示支持简体中文、英语、日语、西班牙语和法语。
+
+### 桌宠大小
+
+在「设置 → 常规 → 桌宠大小」中选择小（默认 96 × 96）、中（144 × 144）或大（192 × 192）。点击「保存」后立即生效。
 
 ### 技能与办公工具
 
@@ -28,13 +35,13 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.3.3）
+### 下载安装（v0.3.4）
 
-**[下载 Your-Maid v0.3.3 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.3-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.3)
+**[下载 Your-Maid v0.3.4 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.4-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.4)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-本版未进行代码签名。安装包 SHA-256 为 `09d92f8d00cfaa89a9405d99414c5fe5d13aa8ce5f292f260c1ece22ec3240d5`。
+安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `be41a9dfeed13c9437f73ee2b96fb9c0a525aa82ff2ca25b1eddfd8a1adc0f07`。
 
 ### 开始使用
 
@@ -69,11 +76,18 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in v0.3.3
+### What’s new in v0.3.4
 
-- Open **Settings → General → Desktop pet size** and choose Small (96 × 96), Medium (144 × 144) or Large (192 × 192). Click **Save** to apply the change immediately. Your choice is remembered after restart.
-- New installations and upgrades from earlier versions default to Small, half the previous width and height. Select **Large** to restore the original display size. The source images and animations retain their original resolution.
-- The pet stays anchored at its feet when possible and shifts to stay on screen near the edges. The size setting is available in Simplified Chinese, English, Japanese, Spanish and French.
+**Upgrading from v0.3.3 or earlier?** Download the full installer below, close the old app and install into the same folder. v0.3.4 is the first version with a built-in updater.
+
+- **Automatic checks.** By default the app checks online once a day. Under **Settings → General**, turn off automatic checks and save, or select **Check for updates** at any time. Chat and document analysis work offline.
+- **Smaller downloads.** Review the version, release notes and estimated download size before choosing **Update now**. Only changed files are downloaded. An unchanged model stays on disk. After a pause or a lost connection, check again and choose **Update now** to resume.
+- **Installation and recovery.** Save your work first. The app checks the signed update index and file integrity, then closes and restarts automatically. If startup fails, the updater attempts to roll back. Reopen the app after an interrupted update to start recovery.
+- Update prompts are available in Simplified Chinese, English, Japanese, Spanish and French.
+
+### Desktop pet size
+
+Open **Settings → General → Desktop pet size** and choose Small (default, 96 × 96), Medium (144 × 144) or Large (192 × 192). Select **Save** to apply your choice.
 
 ### Skills and office tools
 
@@ -89,17 +103,17 @@ Your-Maid is an offline desktop assistant for Windows. Double-click the maid on 
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.3.3)
+### Download and install (v0.3.4)
 
-**[Download the v0.3.3 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.3-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.3)
+**[Download the v0.3.4 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.4-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.4)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
 Open **Settings → App language** to change the interface and default reply language.
 
-This release is unsigned. Verify the installer’s SHA-256 before running it.
+The Windows installer is not code-signed. Verify the installer’s SHA-256 before running it.
 
-`09d92f8d00cfaa89a9405d99414c5fe5d13aa8ce5f292f260c1ece22ec3240d5`
+`be41a9dfeed13c9437f73ee2b96fb9c0a525aa82ff2ca25b1eddfd8a1adc0f07`
 
 ### Getting started
 

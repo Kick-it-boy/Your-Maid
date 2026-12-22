@@ -1,0 +1,7 @@
+{
+  "zh": "新增自动检查更新、按需下载和断点续传。安装前验证文件，更新中断后尝试恢复原版本。",
+  "en": "Automatic checks, resumable downloads and file verification. Interrupted updates can roll back.",
+  "ja": "更新の自動確認、差分ダウンロード、再開に対応。ファイルを検証し、中断時には復元を試みます。",
+  "es": "Búsqueda automática, descargas reanudables y verificación de archivos. Recuperación tras interrupciones.",
+  "fr": "Recherche automatique, reprise des téléchargements, vérification des fichiers et restauration après interruption."
+}

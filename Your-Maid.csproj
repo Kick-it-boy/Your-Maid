@@ -37,7 +37,22 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
+    <Compile Include="Updates\UpdateManifest.cs" />
+    <Compile Include="Updates\UpdateManager.cs" />
+    <Compile Include="Updates\UpdateStrings.cs" />
+    <Compile Include="Updates\SignedRelease.cs" />
+    <Compile Include="Updates\UpdateService.cs" />
+    <Compile Include="Updates\UpdateLaunch.cs" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)Your-Maid.Updater.exe">
+      <LogicalName>Your-Maid.Updater.exe</LogicalName>
+    </EmbeddedResource>
+    <Page Include="Updates\UpdateWindow.xaml" />
+    <Compile Include="Updates\UpdateWindow.xaml.cs" />
+    <EmbeddedResource Include="Updates\UpdatePublic.xml">
+      <LogicalName>UpdatePublic.xml</LogicalName>
+    </EmbeddedResource>
     <Reference Include="System.IO.Compression" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.22" />
     <PackageReference Include="SQLitePCLRaw.bundle_winsqlite3" Version="2.1.11" />
@@ -125,6 +140,15 @@
     </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <UpdaterSource Include="VersionInfo.cs;Updates\UpdateManifest.cs;Updates\UpdateManager.cs;Updates\SignedRelease.cs;Updates\Updater.cs;Updates\Recovery.cs" />
+    <UpdaterKey Include="Updates\UpdatePublic.xml">
+      <LogicalName>UpdatePublic.xml</LogicalName>
+    </UpdaterKey>
+  </ItemGroup>
+  <Target Name="BuildUpdater" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="@(UpdaterSource);@(UpdaterKey);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)Your-Maid.Updater.exe">
+    <Csc Sources="@(UpdaterSource)" DefineConstants="UPDATER" Resources="@(UpdaterKey)" References="@(ReferencePath)" TargetType="winexe" Optimize="true" Deterministic="true" OutputAssembly="$(IntermediateOutputPath)Your-Maid.Updater.exe" />
+  </Target>
   <Target Name="BuildOfficeServer" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs;$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)MaidOffice.exe">
     <Csc Sources="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs" References="@(ReferencePath)" TargetType="exe" Optimize="true" Deterministic="true" OutputAssembly="$(IntermediateOutputPath)MaidOffice.exe" />
   </Target>

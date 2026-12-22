@@ -37,7 +37,16 @@ class PetSizeProbe
             var pt = asm.GetType("Your_Maid.PetWindow");
             var pet = (Window)Activator.CreateInstance(pt);
             pet.Opacity=0;
-            pet.Show();
+            var args=Environment.GetCommandLineArgs();
+            if (args.Length==3) {
+                using (var ready=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.ManualReset,"YourMaid.Started."+args[2])) {
+                    asm.GetType("Your_Maid.Updates.UpdateLaunch").GetMethod("ConfirmStartup",shared).Invoke(null,new object[]{pet});
+                    pet.Show();
+                    pet.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate {}));
+                    if (!ready.WaitOne(0)) throw new Exception("Missing pet startup confirmation");
+                    Console.WriteLine("PASS pet startup confirmation");
+                }
+            } else pet.Show();
             if (pet.Width!=96 || pet.Height!=96) throw new Exception("Small");
             var ct = asm.GetType("Your_Maid.ChatWindow");
             var chat=(Window)Activator.CreateInstance(ct,instance,null,new object[]{
@@ -55,6 +64,9 @@ class PetSizeProbe
                         var choice=(ComboBox)window.FindName("SizeChoice");
                         if (choice.SelectedIndex!=previous) throw new Exception("Restored size");
                         choice.SelectedIndex=index<0?2:index;
+                        var auto=(CheckBox)window.FindName("AutoUpdates");
+                        if (auto.IsChecked!=(previous!=2)) throw new Exception("Update preference reload");
+                        auto.IsChecked=index>=0 && index!=2;
                         if (index<0) window.DialogResult=false;
                         else window.GetType().GetMethod("Save",instance).Invoke(window,new object[]{null,null});
                         break;
@@ -62,6 +74,8 @@ class PetSizeProbe
                 }),DispatcherPriority.Loaded);
                 ct.GetMethod("Settings",instance).Invoke(chat,new object[]{null,null});
                 if (index>=0) previous=index;
+                if (bool.Parse(File.ReadAllLines(file)[6])!=(previous!=2))
+                    throw new Exception("Update preference save or cancel");
                 int side=96+48*previous;
                 pet.UpdateLayout();
                 if (pet.Width!=side || pet.Height!=side || File.ReadAllLines(file)[5]!=size.GetValue(null).ToString())

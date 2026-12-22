@@ -1,9 +1,10 @@
 #define ReleaseDir "..\obj\Package"
+#define MaidVersion GetStringFileInfo(ReleaseDir + "\Your-Maid.exe", "ProductVersion")
 [Setup]
 AppId={{4D3FA320-F002-42F1-A27D-4B69F118B280}
 AppName=Your-Maid
-AppVersion=0.3.3
-VersionInfoVersion=0.3.3.0
+AppVersion={#MaidVersion}
+VersionInfoVersion={#MaidVersion}.0
 DefaultDirName={localappdata}\Programs\Your-Maid
 DefaultGroupName=Your-Maid
 PrivilegesRequired=lowest
@@ -15,7 +16,7 @@ WizardStyle=modern dynamic
 SetupIconFile=..\Assets\Your-Maid.ico
 UninstallDisplayIcon={app}\Your-Maid.exe
 OutputDir=..\dist
-OutputBaseFilename=Your-Maid-0.3.3-win-x64-offline
+OutputBaseFilename=Your-Maid-{#MaidVersion}-win-x64-offline
 Compression=lzma2/fast
 SolidCompression=no
 DisableProgramGroupPage=yes
@@ -38,6 +39,7 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
+Source: "{#ReleaseDir}\update-manifest.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleaseDir}\Skills\BuiltIn\*"; DestDir: "{app}\Skills\BuiltIn"; Flags: ignoreversion recursesubdirs
 Source: "{#ReleaseDir}\Your-Maid.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleaseDir}\Your-Maid.exe.config"; DestDir: "{app}"; Flags: ignoreversion
@@ -52,6 +54,9 @@ Source: "..\Models\Qwen3.5-4B-Q4_K_M.gguf"; DestDir: "{app}\Models"; Flags: igno
 [Icons]
 Name: "{userprograms}\Your-Maid"; Filename: "{app}\Your-Maid.exe"; WorkingDir: "{app}"
 Name: "{userdesktop}\Your-Maid"; Filename: "{app}\Your-Maid.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[UninstallDelete]
+Type: files; Name: "{app}\Your-Maid.Updater.exe"
 
 [Run]
 Filename: "{app}\Your-Maid.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Your-Maid}"; Flags: nowait postinstall skipifsilent

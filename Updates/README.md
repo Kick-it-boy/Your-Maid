@@ -1,0 +1,80 @@
+# Your-Maid 文件级更新协议 v1
+
+外部分发数据统一交给 SignedRelease.Preview，由应用内置公钥验签。UpdateManager.Preview 仅用于已验签的载荷与本地测试。预览本身不访问网络，联网与下载由 UpdateService 执行。
+
+## 第三阶段检查和提醒
+
+设置的基本选项中可关闭自动检查，保存后生效。默认启动 45 秒后判断是否需要检查，此后每 15 分钟判断一次，距上次检查或选择明天提醒满 24 小时才会联网。时间记录在本地 Your-Maid/update-check.txt 的修改时间中。手动检查不受间隔限制。网络错误、无新版本或验证失败时，自动检查不弹窗，手动检查显示结果。
+
+客户端先请求 latest.signed，验签且版本较新后才按需获取目标清单。没有有效基线或需要更高协议版本时提供对应 GitHub 发布页入口。预计下载大小按清单差异去重计算，未扣除本地缓存。用户点击立即更新后才下载文件，按长度与 SHA-256 校验，在本地应用数据 Your-Maid/Updates/清单摘要 目录暂存。暂停或网络中断时保留未完成文件，已验证的文件可复用。缓存中的文件不得直接作为安装授权。
+
+Windows PowerShell 使用 -STA 运行 Tests/Test-UpdateWindow.ps1，可离线测试模拟 HTTP、下载校验、取消、复用、提醒间隔及五语言窗口布局。运行 Tests/Run-Probes.ps1 测试设置保存与取消。
+
+## 第四阶段安装与回滚
+
+构建时将独立 Windows 程序 Your-Maid.Updater.exe 和验签公钥一起嵌入主程序。更新器随主程序升级，无须在版本清单中单列。每次发布都需要修改 BuildVersion.Number 并生成对应版本的主程序。安装目录必须允许当前用户写入。0.3.3 用户须先通过完整安装包升级到含更新器的版本。
+
+1. 下载完毕后检查生成、导入、临时会话、草稿及附件状态。更新器确认父进程身份并发出就绪信号后，应用按正常退出流程关闭。90 秒内未退出则取消更新。
+2. 更新器重新验证签名、过期时间、版本、清单摘要及变化文件，拒绝重解析点和覆盖未登记的文件。变更前在安装目录内准备新文件。安装期间需要同时容纳暂存文件、新文件和旧版本。用户数据目录不参与替换。
+3. 依次替换、新增、移走废弃文件，最后更新安装基线。新版桌宠需要在 60 秒内完成首次渲染并继续运行至少 1 秒。确认后清理备份和此次更新缓存。
+4. 替换或启动失败时按逆序恢复，重启旧版。回滚失败时保留安装目录内的 .maid-rollback-* 目录。请保留备份并用完整安装包修复。恢复记录格式见下节。
+
+在 Release 编译后运行 `powershell.exe -NoProfile -File .\Tests\Test-Updater.ps1`。测试使用一次性密钥、临时目录和模拟应用，覆盖成功替换、启动失败、文件锁定、签名异常和对象篡改。Tests/Run-Probes.ps1 另行验证实际桌宠首次渲染信号。
+
+## 第五阶段中断恢复与断点续传
+
+更新器在修改安装文件之前，将准备好的文件和恢复记录刷入磁盘，然后将标记文件移到安装目录下的 .maid-pending。标记包含备份目录名称和 backup.tsv 的 SHA-256。记录每行依次包含原摘要、目标摘要和相对路径，缺失文件以短横线表示，行号从 0 开始，对应同编号的 .old 与 .new 文件。新版本窗口启动确认后移走标记，再清理备份。
+
+程序下次正常启动时检查标记。只有更新器正在等待的新进程可进入启动确认流程。发现未完成的更新后，独立进程校验记录与备份，按逆序恢复，跳过已还原的文件。若用户在中断期间另行修改文件、记录受损或备份缺失，则保留现场并提示修复。若磁盘损坏导致程序本身已无法启动，需使用完整安装包修复。安装包应与目标版本匹配。
+
+下载时在相应清单目录下以内容摘要命名 .part 文件。用户暂停后可从设置重新检查并点击立即更新。续传从实际文件长度开始，校验 HTTP 206 的起点、终点与总长度；HTTP 200 时清空旧片段后重新写入；无效范围、超长数据或完整文件摘要不匹配时舍弃片段。不同清单之间不共享片段。安装成功后清理本次缓存。
+
+Tests/Test-UpdateWindow.ps1 覆盖中断和 HTTP 响应分支。Tests/Test-Updater.ps1 在首次替换、最后替换及恢复途中强制退出测试更新器。Tests/Test-CrossVersion.ps1 在 obj 下复制项目，使用一次性密钥、本地 HTTP 模拟处理器和隐藏窗口的测试驱动构建两个 WPF 版本。测试复制本地模型并通过实际更新按钮执行升级，检查回退、重启和模型完整性。需要 Visual Studio 构建工具、项目依赖和本地模型。运行成功自动清理，失败保留隔离目录供排查。测试不会发布版本。
+
+## 第二阶段发布操作
+
+在项目根目录用 Windows PowerShell 执行。正式签名身份保存在发布者 Windows 用户的非导出型 CSP 容器 Your-Maid.Updates.v1 中。Initialize-Key.ps1 仅用于首次建钥。已有公钥时不要重新生成。更换账号或丢失容器后无法继续使用原身份签名，轮换前需要向已有客户端分发新信任锚。此签名仅用于更新协议，不涉及 Windows 安装程序签名。
+
+1. 更新 Updates/notes.json 五种语言的发布说明，运行 `./Installer/Build.ps1`。obj/update-sources.json 是本地源文件映射，含绝对路径，不得上传。
+2. 运行 `./Updates/Publish.ps1` 重新校验实际文件，生成 dist/updates/manifest.json 和 latest.signed，默认仅本地签名。执行 `./Tests/Test-Updates.ps1` 需要对应版本的 bin/Release 构建。
+3. `./Updates/Publish.ps1 -Probe -Publish` 用独立 updates-probes/随机标识 目录测试两轮小型文本文件。省略 -Publish 可离线验证。测试数据保留在对应目录。
+4. 仅正式发布时运行 `./Updates/Publish.ps1 -Publish`。通过 maid:your-maid-ai 枚举已存在的对象键，跳过同摘要对象，上传缺失对象并从公网流式回读校验，然后上传不可变版本清单并校验，最后切换 latest.signed 并回读验签。首次发布需要上传全部唯一文件。已存在的对象按键复用，未逐一重新下载，客户端安装前仍须校验文件长度与摘要。发布操作应串行执行。
+
+索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期前使用原打包产物重新签发，避免重新构建导致同版本清单变化。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
+
+发布后用 Windows PowerShell 执行 `./Tests/VerifyPublicUpdates.ps1`。它使用 obj/Package 中的正式应用调用公网检查，要求签名有效且状态为 Current，并验证公网清单与本地打包清单一致，再将主程序分两段下载并核对 SHA-256。此测试只读取公网内容，不发布也不安装。
+
+二进制索引前 384 字节为 RSA-3072 PKCS#1 v1.5 SHA-256 签名，签名覆盖其余全部字节。被签名内容依次为 ASCII 文本 Your-Maid/stable/v1、单个 LF、UTF-8 索引 JSON。测试前缀为 Your-Maid/test/v1，正式入口拒绝测试签名。索引签署清单摘要，清单绑定各文件摘要。
+
+## 版本与安装基线
+
+在 VersionInfo.cs 修改 BuildVersion.Number。版本使用三个十进制整数，每段 0 至 65534，除 0 外不带前导零，逐段比较。程序集和 Windows 文件版本追加 .0。安装程序从应用产品版本读取版本号。
+
+从仓库根目录运行 Installer/Build.ps1。打包时 New-Manifest.ps1 复用模型摘要，按安装目标路径建立 obj/Package/update-manifest.json，并调用客户端解析器校验。安装后基线位于应用根目录。基线不包含自身、卸载器、用户设置、聊天数据或用户安装的技能。调整 Inno 的文件映射时同步调整生成脚本。
+
+## R2 对象约定
+
+全部 JSON 使用 UTF-8 无 BOM。下表路径相对于公共存储桶根目录。
+
+| 路径 | 内容 |
+| --- | --- |
+| `updates/v1/latest.signed` | 签名封装，内部 JSON 最多 64 KiB |
+| `updates/v1/releases/<version>/manifest.json` | 对应版本的完整基线原始字节，最多 1 MiB |
+| `updates/v1/objects/<sha256>` | 按内容寻址的原始文件，无压缩 |
+
+两个 JSON 根对象均要求 schema 数字 1、product 字符串 Your-Maid、channel 字符串 stable、platform 字符串 win-x64 和 version 字符串。拒绝多余、重复或缺失字段。摘要一律为 64 位小写十六进制 SHA-256。
+
+索引另含以下必填字段。
+
+- minimumUpdaterVersion 为更新器最低版本，独立于应用版本。
+- expiresUtc 为 UTC 时间，格式为 `yyyy-MM-ddTHH:mm:ssZ`，到期即拒绝。
+- manifestSha256 对清单原始字节计算，不能重排或重新序列化后校验。
+- notes 为含 zh、en、ja、es、fr 的对象，各语言为 1 至 2000 个 UTF-16 代码单元的非空白文本。
+
+清单另含 files 数组，最多 2048 项。每项要求 path、component、size、sha256。path 为正斜杠相对路径，按 Windows 大小写不敏感规则去重。component 必须与 UpdateFormat.Component 判定的 app、runtime、model、skill、license 或 updater 一致。size 是原始字节数，范围为 1 字节到 32 GiB。必须包含主程序、llama-server 和至少一个模型。
+
+## 预览与验证
+
+按路径比较基线和目标清单。Changed 包含新增及变化项，DownloadBytes 对这些项按摘要去重。Obsolete 只列出旧清单独有项。预览不会检查本机文件是否损坏，后续执行前仍需校验实际文件、限制写入路径并准备回滚。若新版本需要更高版本的更新器、缺少更新器、缺少基线或基线版本不匹配，提示使用完整安装包。0.3.3 没有此框架，无法主动获取首次升级。
+
+Release 编译后运行 `powershell.exe -NoProfile -File .\Tests\Test-Updates.ps1`。测试中的 New-TestManifest 和 $index 是可执行的格式示例，摘要和版本在测试时生成。

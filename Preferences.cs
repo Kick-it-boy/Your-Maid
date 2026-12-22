@@ -16,6 +16,7 @@ namespace Your_Maid
         internal static PetSize Size { get; private set; } = PetSize.Small;
         internal static double PetSide => Size == PetSize.Large ? 192 : Size == PetSize.Medium ? 144 : 96;
         internal static bool LargeText { get; private set; }
+        internal static bool AutoUpdates { get; set; } = true;
 
         internal static bool StartPrivate { get; private set; }
         internal static bool CacheText { get; private set; } = true;
@@ -39,6 +40,7 @@ namespace Your_Maid
                     && bool.TryParse(lines[2], out bool large))
                     Apply(mode, language, large);
                 Size = ReadSize(lines);
+                AutoUpdates = lines.Length < 7 || lines[6] != "False";
                 StartPrivate = lines.Length > 3 && lines[3] == "True";
                 CacheText = lines.Length < 5 || lines[4] != "False";
             }
@@ -56,7 +58,7 @@ namespace Your_Maid
         internal static void Save(Performance mode, AppLanguage language, bool large, bool startPrivate, bool cache, PetSize size)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FileName));
-            File.WriteAllLines(FileName, new[] { mode.ToString(), language.ToString(), large.ToString(), startPrivate.ToString(), cache.ToString(), size.ToString() });
+            File.WriteAllLines(FileName, new[] { mode.ToString(), language.ToString(), large.ToString(), startPrivate.ToString(), cache.ToString(), size.ToString(), AutoUpdates.ToString() });
             Size = size;
             StartPrivate = startPrivate;
             CacheText = cache;

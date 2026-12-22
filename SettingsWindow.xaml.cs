@@ -12,7 +12,9 @@ namespace Your_Maid
         public SettingsWindow()
         {
             InitializeComponent();
+            AutoUpdates.IsChecked = Preferences.AutoUpdates;
             MaxHeight = SystemParameters.WorkArea.Height;
+            VersionLabel.Text = string.Format(L10n.Get("InstalledVersion"), Updates.UpdateManager.Current);
             PrivateDefault.IsChecked = Preferences.StartPrivate;
             CacheEnabled.IsChecked = Preferences.CacheText;
             Loaded += (s,e) =>
@@ -108,20 +110,25 @@ namespace Your_Maid
             Sample.Text = L10n.Get("Pet", (AppLanguage)LanguageChoice.SelectedIndex);
         }
 
+        private void CheckUpdates(object sender, RoutedEventArgs e) => Updates.UpdateWindow.Open(this);
+
         private void Save(object sender, RoutedEventArgs e)
         {
+            var previous = Preferences.AutoUpdates;
             var mode = Eco.IsChecked == true ? Performance.Eco :
                 High.IsChecked == true ? Performance.High : Performance.Balanced;
             try
             {
                 if (working) return;
                 if (Preferences.StartPrivate && PrivateDefault.IsChecked != true && !Chat.ConfirmDiscard(this)) return;
+                Preferences.AutoUpdates = AutoUpdates.IsChecked == true;
                 Preferences.Save(mode, (AppLanguage)LanguageChoice.SelectedIndex, Large.IsChecked == true,
                     PrivateDefault.IsChecked == true, CacheEnabled.IsChecked == true, (PetSize)SizeChoice.SelectedIndex);
                 DialogResult = true;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
+                Preferences.AutoUpdates = previous;
                 MessageBox.Show(this, L10n.Get("SaveError"), L10n.Get("SettingsTitle"));
             }
         }

@@ -38,9 +38,13 @@ namespace Your_Maid
         [STAThread]
         public static void Main()
         {
+            if (Updates.UpdateLaunch.RecoverBeforeStartup()) return;
             var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
             L10n.Refresh();
-            app.Run(new PetWindow());
+            Updates.UpdateWindow.Schedule();
+            var window = new PetWindow();
+            Updates.UpdateLaunch.ConfirmStartup(window);
+            app.Run(window);
         }
 
         public PetWindow()
