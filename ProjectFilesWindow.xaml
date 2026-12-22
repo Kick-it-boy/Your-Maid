@@ -1,0 +1,47 @@
+<Window x:Class="Your_Maid.ProjectFilesWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="690" Height="480" WindowStartupLocation="CenterOwner"
+ ShowInTaskbar="False" FontFamily="Microsoft YaHei UI" FontSize="15" Foreground="#502038" Background="#FFF1F6"
+ Title="{DynamicResource Ui.ProjectFiles}" MinWidth="500" MinHeight="340">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#98234F"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="13,8"/>
+   <Setter Property="Margin" Value="0,0,7,5"/><Setter Property="Cursor" Value="Hand"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="18">
+  <TextBlock x:Name="LocationLabel" DockPanel.Dock="Top" TextTrimming="CharacterEllipsis" FontWeight="Bold"/>
+  <TextBlock x:Name="Stats" Margin="0,6" TextWrapping="Wrap" DockPanel.Dock="Top"/>
+  <TextBlock x:Name="ScanNote" Foreground="#98234F" DockPanel.Dock="Top" TextWrapping="Wrap"/>
+  <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+   <Button x:Name="Refresh" Content="{DynamicResource Ui.Rescan}"/>
+   <Button x:Name="Clear" Content="{DynamicResource Ui.ClearCache}"/>
+   <Button IsCancel="True" Content="{DynamicResource Ui.Cancel}"/>
+   <Button x:Name="Attach" Content="{DynamicResource Ui.Add}" Click="Accept">
+    <Button.Style>
+     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#BB275E"/><Setter Property="Foreground" Value="White"/>
+      <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="#F4DFE8"/><Setter Property="Foreground" Value="#805F70"/></Trigger></Style.Triggers>
+     </Style>
+    </Button.Style>
+   </Button>
+  </WrapPanel>
+  <TextBlock Text="{DynamicResource Ui.CacheHelp}" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="#765064" FontSize="13"/>
+  <ListBox x:Name="Docs" SelectionMode="Multiple" Background="White" BorderThickness="0" Margin="0,8"
+           VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+   <ListBox.ItemTemplate>
+    <DataTemplate>
+     <DockPanel Margin="6">
+      <TextBlock Text="{Binding Date}" DockPanel.Dock="Right" Foreground="#875069" Margin="8,0,0,0" FontSize="13"/>
+      <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Ui.Cached}" Margin="8,0" Foreground="#98234F" FontSize="13">
+       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+        <DataTrigger Binding="{Binding Cached}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+       </Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+      <TextBlock Text="{Binding Relative}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+    </DataTemplate>
+   </ListBox.ItemTemplate>
+  </ListBox>
+ </DockPanel>
+</Window>

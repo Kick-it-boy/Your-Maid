@@ -52,13 +52,80 @@
         </ContextMenu>
        </Button.ContextMenu>
       </Button>
-      <StackPanel VerticalAlignment="Center">
-       <Image Source="Assets/Greet.png" Height="195" Margin="0,0,0,10"/>
-       <TextBlock Text="{DynamicResource Ui.Welcome}" TextWrapping="Wrap" TextAlignment="Center" FontSize="20" FontWeight="Bold" LineHeight="30"/>
+      <Button x:Name="PrivateButton" Content="{DynamicResource Ui.PrivateChat}" Click="TogglePrivate" DockPanel.Dock="Bottom" FontSize="15" Padding="8,6" Background="#FBCBDF" Foreground="#76213F" Margin="0,0,0,6"/>
+      <StackPanel x:Name="PrivateInfo" DockPanel.Dock="Top" Visibility="Collapsed" Margin="4,10">
+       <TextBlock Text="{DynamicResource Ui.PrivateChat}" FontSize="19" FontWeight="Bold" Foreground="#94214E"/>
+       <TextBlock Text="{DynamicResource Ui.PrivateInfo}" FontSize="15" Margin="0,12" TextWrapping="Wrap"/>
+       <Button Content="{DynamicResource Ui.NewChat}" Click="ResetPrivate" FontSize="15"/>
       </StackPanel>
+      <DockPanel x:Name="Sidebar" Margin="0,0,0,10" TextElement.FontSize="16">
+       <ComboBox x:Name="ProjectPicker" DockPanel.Dock="Top" DisplayMemberPath="Label" SelectedValuePath="Id"
+                 Padding="7,5" Margin="0,0,0,6" SelectionChanged="ProjectChanged" AutomationProperties.Name="{DynamicResource Ui.Project}"/>
+       <Button DockPanel.Dock="Top" Content="{DynamicResource Ui.NewProject}" Click="NewProject" Padding="6,6" Background="White" Foreground="#98234F" Margin="0,0,0,6"/>
+       <Button DockPanel.Dock="Top" Content="{DynamicResource Ui.NewChat}" Click="NewChat" Padding="6,6" Margin="0,0,0,6"/>
+       <Border DockPanel.Dock="Top" Background="White" CornerRadius="10" Padding="10,6" Margin="0,0,0,12">
+        <Grid>
+         <TextBox x:Name="SearchBox" MaxLength="120" Margin="0,0,26,0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"
+                  AutomationProperties.Name="{DynamicResource Ui.SearchChats}" TextChanged="SearchChanged" PreviewKeyDown="SearchKey"/>
+         <TextBlock x:Name="SearchHint" Text="{DynamicResource Ui.SearchChats}" IsHitTestVisible="False" Foreground="#876B77" VerticalAlignment="Center"/>
+         <Button x:Name="ClearSearch" Content="×" Background="Transparent" Foreground="#98234F" HorizontalAlignment="Right" Padding="5,0"
+                 ToolTip="{DynamicResource Ui.ClearSearch}" Visibility="Collapsed" Click="ClearQuery"/>
+        </Grid>
+       </Border>
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Ui.ChatList}" Margin="6,0,0,5" Foreground="#8B3659" FontWeight="SemiBold" FontSize="14"/>
+       <Grid>
+        <TextBlock x:Name="EmptyList" TextWrapping="Wrap" Margin="8,10" Foreground="#876B77" FontSize="14"/>
+        <ListBox x:Name="Chats" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.VirtualizationMode="Recycling" HorizontalContentAlignment="Stretch">
+         <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+           <Setter Property="Focusable" Value="False"/>
+           <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+          </Style>
+         </ListBox.ItemContainerStyle>
+         <ListBox.ItemTemplate>
+          <DataTemplate>
+           <Border CornerRadius="9" Margin="0,2" MouseRightButtonUp="RowMenu">
+            <Border.Style>
+             <Style TargetType="Border">
+              <Setter Property="Background" Value="Transparent"/>
+              <Style.Triggers>
+               <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFF2F7"/></Trigger>
+               <DataTrigger Binding="{Binding Active}" Value="True"><Setter Property="Background" Value="White"/></DataTrigger>
+              </Style.Triggers>
+             </Style>
+            </Border.Style>
+            <Grid>
+             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
+             <Button Click="ChooseChat" Background="Transparent" Foreground="#56243B" ToolTip="{Binding Title}" Padding="0">
+              <Button.Template>
+               <ControlTemplate TargetType="Button">
+                <Border Background="Transparent" Padding="10,9,0,9">
+                 <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                </Border>
+               </ControlTemplate>
+              </Button.Template>
+             </Button>
+             <Button Grid.Column="1" Content="⋯" FontSize="20" Padding="0" Click="ChatOptions" Background="Transparent" Foreground="#98234F" ToolTip="{DynamicResource Ui.ChatOptions}"/>
+            </Grid>
+           </Border>
+          </DataTemplate>
+         </ListBox.ItemTemplate>
+        </ListBox>
+       </Grid>
+      </DockPanel>
      </DockPanel>
     </Border>
     <DockPanel Grid.Column="1" Margin="18,12,18,14">
+     <DockPanel x:Name="ProjectBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,6">
+       <Button x:Name="EditProjectButton" DockPanel.Dock="Right" Content="{DynamicResource Ui.EditProject}" FontSize="14" Padding="10,6" Click="EditProject"/>
+       <Button x:Name="FilesButton" DockPanel.Dock="Right" Content="{DynamicResource Ui.ProjectFiles}" Click="ShowProjectFiles" Background="White" Foreground="#98234F" FontSize="14" Padding="9,5" Margin="0,0,6,0"/>
+       <CheckBox DockPanel.Dock="Right" x:Name="AutoSearch" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,10,0" IsChecked="True" FontSize="14" Content="{DynamicResource Ui.AutoSearch}" ToolTip="{DynamicResource Ui.SearchHelp}"/>
+       <StackPanel Margin="0,0,8,0">
+        <TextBlock x:Name="ProjectTitle" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="FolderLabel" FontSize="13" Foreground="#875069" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+     </DockPanel>
      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
       <Button x:Name="Send" DockPanel.Dock="Right" Content="{DynamicResource Ui.Send}" MinWidth="96" Margin="10,0,0,0" Click="SendMessage" IsDefault="True"/>
       <Border Background="White" BorderBrush="#DE94B1" BorderThickness="1" CornerRadius="11" Padding="12,8">
@@ -74,12 +141,16 @@
       </Border>
      </DockPanel>
      <StackPanel DockPanel.Dock="Bottom">
+      <TextBlock x:Name="SaveWarning" Text="{DynamicResource Ui.SaveWarning}" Foreground="#85224A" FontSize="14" TextWrapping="Wrap" Visibility="Collapsed"/>
       <TextBlock x:Name="FileStatus" Foreground="#85224A" FontSize="14" TextWrapping="Wrap" Visibility="Collapsed"/>
       <ScrollViewer MaxHeight="88" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
        <WrapPanel x:Name="Attachments"/>
       </ScrollViewer>
      </StackPanel>
-     <ScrollViewer x:Name="History" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Messages"/></ScrollViewer>
+     <ScrollViewer x:Name="History" VerticalScrollBarVisibility="Auto"><StackPanel>
+      <Button x:Name="Older" Visibility="Collapsed" Click="LoadOlder" Content="{DynamicResource Ui.Older}" HorizontalAlignment="Center" Background="White" Foreground="#98234F" FontSize="14"/>
+      <StackPanel x:Name="Messages"/>
+     </StackPanel></ScrollViewer>
     </DockPanel>
    </Grid>
   </Grid>

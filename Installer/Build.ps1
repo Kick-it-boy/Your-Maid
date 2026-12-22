@@ -15,9 +15,14 @@ try {
     }
     & "$vs\MSBuild\Current\Bin\MSBuild.exe" Your-Maid.csproj /restore /p:Configuration=Release /p:OutDir=obj\Package\ /v:minimal
     if ($LASTEXITCODE) { throw 'Release build failed.' }
+    $app = Get-Item 'obj\Package\Your-Maid.exe'
+    if ($app.VersionInfo.FileVersion.Trim() -ne '0.4.0.0') { throw 'Unexpected application version.' }
+    foreach ($dll in 'Microsoft.Data.Sqlite','SQLitePCLRaw.core','SQLitePCLRaw.batteries_v2','SQLitePCLRaw.provider.winsqlite3') {
+        if (!(Test-Path -LiteralPath "obj\Package\$dll.dll")) { throw "Missing SQLite component: $dll" }
+    }
     & $Compiler /Q "/DCrtDir=$($crt.FullName)" "$PSScriptRoot\Your-Maid.iss"
     if ($LASTEXITCODE) { throw 'Installer build failed.' }
-    $name = 'Your-Maid-0.3.0-win-x64-offline.exe'
+    $name = 'Your-Maid-0.4.0-win-x64-offline.exe'
     $digest = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$digest  $name" | Set-Content "dist\$name.sha256" -Encoding ascii
     Get-Item "dist\$name" | Format-List FullName, Length

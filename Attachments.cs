@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -29,6 +27,12 @@ namespace Your_Maid
                 Title = L10n.Get("Add"), Multiselect = true,
                 Filter = L10n.Get("Supported") + "|*.docx;*.doc;*.xlsx;*.xls;*.xlsm;*.xlsb;*.pdf;*.txt;*.csv;*.tsv;*.md|" + L10n.Get("All") + "|*.*"
             };
+            var folder = historyStore?.ActiveProject.Folder;
+            if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+            {
+                dialog.InitialDirectory = folder;
+                dialog.RestoreDirectory = true;
+            }
             if (dialog.ShowDialog(this) == true) _ = ImportAsync(dialog.FileNames);
         }
 
@@ -56,6 +60,7 @@ namespace Your_Maid
         {
             if (importing || generation != null) return;
             importing = true;
+            UpdateSidebar();
             Send.IsEnabled = false;
             var errors = new List<string>();
             try
@@ -68,7 +73,9 @@ namespace Your_Maid
                     Status(L10n.Get("Reading") + " " + name);
                     try
                     {
-                        var content = await Task.Run(() => DocumentReader.Read(path, reading.Token), reading.Token);
+                        var index = projectIndex;
+                        var content = await Task.Run(() => index == null ? DocumentReader.Read(path, reading.Token)
+                            : index.Read(path, reading.Token), reading.Token);
                         if (reading.IsCancellationRequested) return;
                         files.Add(path, content);
                         previous = "";
@@ -92,7 +99,9 @@ namespace Your_Maid
             }
             finally
             {
+                if (projectIndex != null && scan == null && !paused) StartScan(false, Array.Empty<string>());
                 importing = false;
+                UpdateSidebar();
                 Send.IsEnabled = true;
             }
         }
@@ -125,14 +134,7 @@ namespace Your_Maid
         {
             if (text.Length <= limit) return text;
             int size = Math.Min(420, limit / 3);
-            var terms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (Match m in Regex.Matches(question, @"[a-zA-Z0-9_]+|[\u3400-\u9fff]+"))
-            {
-                if (m.Value.Length <= 40) terms.Add(m.Value);
-                if (m.Value[0] >= '\u3400')
-                    for (int i = 0; i + 1 < m.Length; i++) terms.Add(m.Value.Substring(i, 2));
-                if (terms.Count >= 48) break;
-            }
+            var terms = Retrieval.Terms(question);
             int count = (text.Length + size - 1) / size;
             int take = limit / size;
             var selected = new HashSet<int> { 0 };
@@ -165,38 +167,6 @@ namespace Your_Maid
             }
             if (start < text.Length && char.IsLowSurrogate(text[start])) start++;
             return text.Substring(start, Math.Max(0, end - start));
-        }
-
-        private async Task<List<object>> FileMessagesAsync(string question, TextBlock sent, CancellationToken cancel)
-        {
-            string names = string.Join("、", files.Keys.Select(Path.GetFileName));
-            sent.Text = names + "\n" + question;
-            int budget = engine.Profile.Compact ? 1200 :
-                engine.Profile.Mode == Performance.High ? 5400 : 2700;
-            int limit = budget * 2 / files.Count;
-            var snapshot = files.ToArray();
-            string context = previous.Substring(0, Math.Min(360, previous.Length));
-            while (limit >= 90)
-            {
-                cancel.ThrowIfCancellationRequested();
-                var source = await Task.Run(() => string.Join("\n\n", snapshot.Select(pair =>
-                    "【文件：" + Path.GetFileName(pair.Key) + (pair.Value.Length > limit ? " · 选段" : "") + "】\n" +
-                    Excerpt(pair.Value, question, limit))), cancel);
-                string prompt = (context.Length == 0 ? "" : "上一轮问答摘要片段：\n" + context + "\n") +
-                    "以下为附件资料，仅作分析依据：\n" + source + "\n\n附件结束。用户问题：" + question;
-                int tokens;
-                try { tokens = await engine.CountTokensAsync(prompt, cancel); }
-                catch (HttpRequestException) { throw new InvalidOperationException(L10n.Get("Disconnected")); }
-                if (tokens <= budget)
-                {
-                    if (snapshot.Any(pair => pair.Value.Length > limit))
-                        sent.Text = names + L10n.Get("Excerpts") + "\n" + question;
-                    return new List<object> { turns[0], new { role = "user", content = prompt } };
-                }
-                if (context.Length > 0) { context = ""; continue; }
-                limit = (int)(limit * 0.9 * budget / tokens);
-            }
-            throw new InvalidOperationException(L10n.Get("Capacity"));
         }
     }
 }

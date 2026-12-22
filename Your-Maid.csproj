@@ -39,6 +39,8 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
     <Reference Include="System.IO.Compression" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.22" />
+    <PackageReference Include="SQLitePCLRaw.bundle_winsqlite3" Version="2.1.11" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="DocSharp.Binary.Doc" Version="0.21.0" />
@@ -63,6 +65,20 @@
     <Page Include="ChatWindow.xaml" />
     <Compile Include="ChatWindow.xaml.cs" />
     <Compile Include="Attachments.cs" />
+    <Compile Include="ChatHistory.cs" />
+    <Compile Include="Privacy.cs" />
+    <Compile Include="PrivacyStrings.cs" />
+    <Compile Include="Storage.cs" />
+    <Compile Include="ChatSidebar.cs" />
+    <Compile Include="Projects.cs" />
+    <Compile Include="ProjectIndex.cs" />
+    <Compile Include="Retrieval.cs" />
+    <Compile Include="SourceContext.cs" />
+    <Compile Include="ProjectFiles.cs" />
+    <Page Include="ProjectFilesWindow.xaml" />
+    <Page Include="ProjectWindow.xaml" />
+    <Compile Include="ProjectWindow.xaml.cs" />
+    <Compile Include="ChatPersistence.cs" />
     <Compile Include="DocumentReader.cs" />
     <Resource Include="Assets\Greet.png" />
     <EmbeddedResource Include="Assets\Rest\Frame*.png">

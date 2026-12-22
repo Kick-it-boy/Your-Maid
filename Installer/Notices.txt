@@ -1,4 +1,4 @@
-Your-Maid 0.3.0 | Windows x64 offline edition
+Your-Maid 0.4.0 | Windows x64 offline edition
 
 Qwen3.5-4B by the Qwen team, distributed under Apache License 2.0.
 https://huggingface.co/Qwen/Qwen3.5-4B
@@ -15,3 +15,8 @@ Offline document readers
 PdfPig 0.1.16 (Apache 2.0, see Apache-2.0.txt and Readers/PdfPig-notices.txt)
 ExcelDataReader 3.9.0 and DocSharp.Binary.Doc/Common 0.21.0 (MIT, see Readers)
 Microsoft.Bcl.HashCode and System.* support libraries (MIT, see Readers/Dotnet.txt)
+
+Local chat history
+Microsoft.Data.Sqlite.Core 8.0.22 (MIT, see Readers/Dotnet.txt)
+SQLitePCLRaw 2.1.11 (Apache 2.0, see Apache-2.0.txt), Copyright 2014-2024 SourceGear, LLC.
+Uses the Windows SQLite component (winsqlite3.dll).

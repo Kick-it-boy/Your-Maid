@@ -8,11 +8,14 @@ namespace Your_Maid
 
     internal static class Preferences
     {
-        private static readonly string FileName = Path.Combine(
+        internal static readonly string FileName = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Your-Maid", "preferences.txt");
         internal static Performance Mode { get; private set; } = Performance.Balanced;
         internal static AppLanguage Language { get; private set; }
         internal static bool LargeText { get; private set; }
+
+        internal static bool StartPrivate { get; private set; }
+        internal static bool CacheText { get; private set; } = true;
 
         static Preferences()
         {
@@ -20,12 +23,14 @@ namespace Your_Maid
             {
                 if (!File.Exists(FileName)) return;
                 var lines = File.ReadAllLines(FileName);
-                if (lines.Length == 3 && Enum.TryParse(lines[0], out Performance mode)
+                if (lines.Length >= 3 && Enum.TryParse(lines[0], out Performance mode)
                     && Enum.IsDefined(typeof(Performance), mode)
                     && Enum.TryParse(lines[1], out AppLanguage language)
                     && Enum.IsDefined(typeof(AppLanguage), language)
                     && bool.TryParse(lines[2], out bool large))
                     Apply(mode, language, large);
+                StartPrivate = lines.Length > 3 && lines[3] == "True";
+                CacheText = lines.Length < 5 || lines[4] != "False";
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -38,10 +43,12 @@ namespace Your_Maid
             LargeText = large;
         }
 
-        internal static void Save(Performance mode, AppLanguage language, bool large)
+        internal static void Save(Performance mode, AppLanguage language, bool large, bool startPrivate, bool cache)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FileName));
-            File.WriteAllLines(FileName, new[] { mode.ToString(), language.ToString(), large.ToString() });
+            File.WriteAllLines(FileName, new[] { mode.ToString(), language.ToString(), large.ToString(), startPrivate.ToString(), cache.ToString() });
+            StartPrivate = startPrivate;
+            CacheText = cache;
             Apply(mode, language, large);
         }
     }

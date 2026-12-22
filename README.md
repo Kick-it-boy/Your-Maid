@@ -8,11 +8,12 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.0 更新内容
+### v0.4.0 源码更新
 
-- 在设置中选择简体中文、英语、日语、西班牙语或法语，默认跟随系统。切换语言会保留聊天记录，后续回复和附件摘要使用新语言。
-- 提供节能、均衡（默认）、高性能三档推理设置，可同时保存大号聊天文字偏好。
-- 鼠标移到桌宠头部时，闲逛和睡眠状态都会显示问候气泡。睡眠时问候不会加载模型。
+- 在左侧新建、搜索和管理会话。聊天记录保存在本机，重启后可继续上次对话。
+- 将项目关联到本地文件夹。各项目的会话、检索和说明相互独立，当前项目支持后台扫描和增量更新。
+- 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
+- 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
 ### 下载安装（v0.3.0）
 
@@ -54,11 +55,12 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in v0.3.0
+### What’s new in the v0.4.0 source
 
-- Choose Simplified Chinese, English, Japanese, Spanish or French in Settings. The app follows your system language by default. Switching languages preserves chat history and changes the language of future replies and attachment summaries.
-- Choose Eco, Balanced (default) or High performance. The app remembers your preferences, including larger chat text.
-- Hover over the pet’s head for a greeting while it roams or sleeps. A sleeping pet can greet you without loading the model.
+- Create, search and manage local conversations. Resume your last chat after restarting.
+- Link projects to folders. Projects keep separate chats, instructions and search results. The active project scans files in the background and tracks changes.
+- Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
+- Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
 ### Download and install (v0.3.0)
 

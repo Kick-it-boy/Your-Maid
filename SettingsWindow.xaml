@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="{DynamicResource Ui.SettingsTitle}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
- Width="510" SizeToContent="Height" ResizeMode="NoResize" Background="#FFF1F6"
+ Width="550" SizeToContent="Height" ResizeMode="NoResize" Background="#FFF1F6"
  FontFamily="Microsoft YaHei UI" FontSize="16" Foreground="#502038">
  <Window.Resources>
   <Style TargetType="RadioButton">
@@ -18,7 +18,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border Background="{TemplateBinding Background}" CornerRadius="9">
+      <Border Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -29,7 +29,15 @@
    </Setter>
   </Style>
  </Window.Resources>
- <StackPanel Margin="24,20">
+ <DockPanel Margin="16">
+  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button IsCancel="True" Content="{DynamicResource Ui.Cancel}" Background="White" Foreground="#85244A" Margin="0,0,10,0"/>
+   <Button IsDefault="True" Content="{DynamicResource Ui.Save}" Click="Save" Background="#BB275E" Foreground="White"/>
+  </StackPanel>
+  <TabControl x:Name="Tabs" Background="#FFF1F6" BorderThickness="0" Padding="0">
+   <TabItem Header="{DynamicResource Ui.BasicTab}" Padding="12,7">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="8,12">
   <TextBlock Text="{DynamicResource Ui.Language}" FontWeight="Bold" FontSize="18"/>
   <ComboBox x:Name="LanguageChoice" Margin="0,10,0,0" Padding="9,6" SelectionChanged="PreviewGreeting"
             AutomationProperties.Name="{DynamicResource Ui.Language}">
@@ -51,9 +59,38 @@
   </Border>
   <TextBlock Text="{DynamicResource Ui.Reload}" TextWrapping="Wrap" Foreground="#775569" FontSize="14"/>
   <CheckBox x:Name="Large" Content="{DynamicResource Ui.Large}" VerticalContentAlignment="Center" Margin="0,20"/>
-  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-   <Button IsCancel="True" Content="{DynamicResource Ui.Cancel}" Background="White" Foreground="#85244A" Margin="0,0,10,0"/>
-   <Button IsDefault="True" Content="{DynamicResource Ui.Save}" Click="Save" Background="#BB275E" Foreground="White"/>
-  </StackPanel>
- </StackPanel>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem Header="{DynamicResource Ui.PrivacyTab}" Padding="12,7" x:Name="PrivacyTab">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="8,12">
+      <CheckBox x:Name="PrivateDefault" Content="{DynamicResource Ui.PrivateDefault}" VerticalContentAlignment="Center" Margin="2,0,0,9"/>
+      <CheckBox x:Name="CacheEnabled" Content="{DynamicResource Ui.CacheEnabled}" VerticalContentAlignment="Center" Margin="2,0,0,9"/>
+      <TextBlock Text="{DynamicResource Ui.LocalNotice}" FontSize="14" Foreground="#755064" TextWrapping="Wrap"/>
+      <StackPanel x:Name="DataPanel">
+       <Border CornerRadius="12" Background="White" Margin="0,10" Padding="14,10">
+        <TextBlock x:Name="UsageLabel" TextWrapping="Wrap" FontSize="15" LineHeight="23"/>
+       </Border>
+       <TextBlock Text="{DynamicResource Ui.ExportLabel}" FontWeight="SemiBold"/>
+       <DockPanel Margin="0,6,0,10">
+        <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.Export}" Click="ExportHistory" Foreground="White" Margin="8,0,0,0" Background="#BB275E"/>
+        <ComboBox x:Name="Scope" Padding="6" SelectedIndex="0" AutomationProperties.Name="{DynamicResource Ui.ExportLabel}">
+         <ComboBoxItem Content="{DynamicResource Ui.ThisChat}"/>
+         <ComboBoxItem Content="{DynamicResource Ui.ThisProject}"/>
+         <ComboBoxItem Content="{DynamicResource Ui.AllChats}"/>
+        </ComboBox>
+       </DockPanel>
+       <TextBlock Text="{DynamicResource Ui.ExportNotice}" TextWrapping="Wrap" FontSize="14" Foreground="#755064"/>
+       <WrapPanel Margin="0,10,0,6">
+        <Button Content="{DynamicResource Ui.ClearAllCache}" Width="Auto" Padding="10,0" Background="White" Foreground="#85244A" Click="PurgeCache" Margin="0,0,8,4"/>
+        <Button Content="{DynamicResource Ui.EraseAll}" Width="Auto" Padding="10,0" Background="White" Foreground="#A71933" Click="PurgeHistory" Margin="0,0,0,4"/>
+       </WrapPanel>
+      </StackPanel>
+      <TextBlock x:Name="Feedback" Foreground="#98234F" FontSize="14" TextWrapping="Wrap"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
 </Window>
