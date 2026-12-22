@@ -29,6 +29,7 @@ namespace Your_Maid
             };
             Closing += (s,e) => e.Cancel = working;
             LanguageChoice.SelectedIndex = (int)Preferences.Language;
+            SizeChoice.SelectedIndex = (int)Preferences.Size;
             Large.IsChecked = Preferences.LargeText;
             Eco.IsChecked = Preferences.Mode == Performance.Eco;
             Balanced.IsChecked = Preferences.Mode == Performance.Balanced;
@@ -116,7 +117,7 @@ namespace Your_Maid
                 if (working) return;
                 if (Preferences.StartPrivate && PrivateDefault.IsChecked != true && !Chat.ConfirmDiscard(this)) return;
                 Preferences.Save(mode, (AppLanguage)LanguageChoice.SelectedIndex, Large.IsChecked == true,
-                    PrivateDefault.IsChecked == true, CacheEnabled.IsChecked == true);
+                    PrivateDefault.IsChecked == true, CacheEnabled.IsChecked == true, (PetSize)SizeChoice.SelectedIndex);
                 DialogResult = true;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

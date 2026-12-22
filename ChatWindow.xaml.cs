@@ -254,6 +254,7 @@ namespace Your_Maid
             bool wasPrivate = Preferences.StartPrivate;
             var settings = new SettingsWindow { Owner = this };
             if (settings.ShowDialog() != true) return;
+            (Application.Current.MainWindow as PetWindow)?.ApplyPetSize();
             ApplyPreferences();
             if (wasPrivate != Preferences.StartPrivate && !Busy && temporary != Preferences.StartPrivate)
                 SetPrivate(Preferences.StartPrivate);

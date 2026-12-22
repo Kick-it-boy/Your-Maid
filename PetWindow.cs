@@ -33,7 +33,7 @@ namespace Your_Maid
             FontSize = 15, FontFamily = new FontFamily("Microsoft YaHei UI"), Foreground = Brushes.Maroon
         };
         private readonly Popup bubble = new Popup();
-        private readonly BitmapImage greeting = new BitmapImage(new Uri("pack://application:,,,/Assets/Greet.png"));
+        private readonly BitmapImage greeting = new BitmapImage(new Uri("pack://application:,,,/Your-Maid;component/Assets/Greet.png"));
 
         [STAThread]
         public static void Main()
@@ -53,7 +53,8 @@ namespace Your_Maid
             ShowInTaskbar = false;
             ShowActivated = false;
             Topmost = true;
-            Width = Height = 192;
+            Width = Height = Preferences.PetSide;
+            RenderOptions.SetBitmapScalingMode(pet, BitmapScalingMode.HighQuality);
             Left = SystemParameters.WorkArea.Right - Width - 24;
             Top = SystemParameters.WorkArea.Bottom - Height - 16;
             Content = pet;
@@ -302,6 +303,22 @@ namespace Your_Maid
             if (pet.IsMouseOver) CheckHead(Mouse.GetPosition(this));
         }
 
+        internal void ApplyPetSize()
+        {
+            double side = Preferences.PetSide;
+            if (Width == side) return;
+            PauseWalk();
+            SetGreeting(false);
+            // Anchor the bottom center so the pet stays on the same desktop baseline.
+            double left = Left + (Width - side) / 2;
+            double top = Top + Height - side;
+            Width = Height = side;
+            Left = left;
+            Top = top;
+            KeepOnScreen();
+            if (pet.IsMouseOver) CheckHead(Mouse.GetPosition(this));
+        }
+
         private void KeepOnScreen()
         {
             var source = PresentationSource.FromVisual(this);
@@ -309,8 +326,8 @@ namespace Your_Maid
             var area = Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(this).Handle).WorkingArea;
             var bounds = Rect.Transform(new Rect(area.X, area.Y, area.Width, area.Height),
                 source.CompositionTarget.TransformFromDevice);
-            Left = Math.Max(bounds.Left, Math.Min(Left, bounds.Right - ActualWidth));
-            Top = Math.Max(bounds.Top, Math.Min(Top, bounds.Bottom - ActualHeight));
+            Left = Math.Max(bounds.Left, Math.Min(Left, bounds.Right - Width));
+            Top = Math.Max(bounds.Top, Math.Min(Top, bounds.Bottom - Height));
         }
     }
 }

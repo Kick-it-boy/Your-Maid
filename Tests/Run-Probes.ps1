@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $fx="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 Push-Location "$PSScriptRoot\..\bin\Release"
 try {
-    $probes=@('LayoutProbe')
+    $probes=@('LayoutProbe','PetSizeProbe')
     if ($Cpu) { $probes+='CpuProbe' }
     foreach ($probe in $probes) {
         $exe=Join-Path $PWD ("{0}-{1}.exe" -f $probe,[guid]::NewGuid())
