@@ -70,6 +70,137 @@ try {
     if ($messages.Count -ne 69 -or $messages[1].Child.Text -ne "Question '1'") { throw 'Paging' }
     $turns = $chat.GetField('turns',36).GetValue($w)
     if ($turns.Count -ne 13 -or $turns[10].content -ne 'Answer 31' -or $turns[12].content -ne 'Answer 33') { throw 'Context' }
+    $catalog = $assembly.GetType('Your_Maid.SkillCatalog')
+    $root = "$path-skills\Skills"
+    try {
+        foreach ($id in 'extra','meeting-notes','broken','tools','duplicate-tools','mixed-tools','bad-manifest','too-large','missing-body') {
+            $null = [IO.Directory]::CreateDirectory("$root\$id")
+            $yaml = "name: $id`ndescription: >`n  Test`n  skill"
+            if ($id -eq 'broken') { $yaml += "`nname: broken" }
+            if ($id -eq 'duplicate-tools') { $yaml += "`nallowed-tools: local_time local_time" }
+            if ($id -eq 'mixed-tools') { $yaml += "`nallowed-tools: text_count Shell" }
+            if ($id -eq 'tools') { $yaml += "`nallowed-tools: Shell" }
+            [IO.File]::WriteAllText("$root\$id\SKILL.md","---`n$yaml`n---`nTEST_BODY",[Text.Encoding]::UTF8)
+        }
+        [IO.File]::WriteAllText("$root\bad-manifest\manifest.json",'{"id":"bad-manifest","command":"unexpected"}')
+        [IO.File]::WriteAllText("$root\too-large\SKILL.md",('x'*32769))
+        [IO.File]::WriteAllText("$root\missing-body\SKILL.md","---`nname: missing-body`ndescription: empty`n---`n")
+        $registry = $catalog.GetMethod('Discover',40).Invoke($null,@("$dir\Skills\BuiltIn",$root))
+        $entries = @($catalog.GetProperty('Entries',36).GetValue($registry))
+        if ($entries.Count -ne 8 -or $catalog.GetProperty('Skipped',36).GetValue($registry) -ne 8) { throw 'Skill discovery' }
+        [IO.File]::WriteAllText("$root\bad-manifest\manifest.json",'{"id":"bad-manifest","offline":true}')
+        $recovered=$catalog.GetMethod('Discover',40).Invoke($null,@("$dir\Skills\BuiltIn",$root))
+        if ($catalog.GetProperty('Skipped',36).GetValue($recovered) -ne 7) { throw 'Skill retry' }
+        [IO.File]::WriteAllText("$root\bad-manifest\manifest.json",'{')
+        'PASS: broken manifests, size limit, missing instructions and repaired skill'
+        $select = $chat.GetMethod('SelectSkill',36)
+        $system = $chat.GetMethod('SystemMessage',36)
+        $idProp=$assembly.GetType('Your_Maid.SkillDefinition').GetProperty('Id',36)
+        $workLog=$entries | Where-Object { $idProp.GetValue($_) -eq 'work-log' }
+        $extra=$entries | Where-Object { $idProp.GetValue($_) -eq 'extra' }
+        $select.Invoke($w,@($extra.PSObject.BaseObject))
+        if ($system.Invoke($w,@('', $true)).content -notlike '*TEST_BODY*' -or
+            $system.Invoke($w,@('', $false)).content -like '*TEST_BODY*' -or $turns[0].content -like '*TEST_BODY*') { throw 'Skill isolation' }
+        $select.Invoke($w,@($null))
+        $centerType = $assembly.GetType('Your_Maid.SkillCenter')
+        function New-TestCenter {
+            $ui = $centerType.GetConstructors(36)[0].Invoke(@($null,$null))
+            $centerType.GetField('catalog',36).SetValue($ui,$registry)
+            [void]$centerType.GetMethod('Render',38).Invoke($ui,$null)
+            return $ui
+        }
+        $ui = New-TestCenter
+        $ui.FindName('Query').Text = 'WEEKLY-REPORT'
+        $rowsUI = $ui.FindName('Rows').Children
+        if ($rowsUI.Count -ne 1) { throw 'Skill search' }
+        $click = [Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent)
+        $rowsUI[0].Child.Children[0].Children[0].RaiseEvent($click)
+        if (![IO.File]::Exists("$root\weekly-report\SKILL.md")) { throw 'Offline install' }
+        $ui.FindName('Query').Text = 'weekly-report'
+        $rowsUI[0].Child.Children[0].Children[0].RaiseEvent($click)
+        $registry = $catalog.GetMethod('Discover',40).Invoke($null,@("$dir\Skills\BuiltIn",$root))
+        $report = $catalog.GetProperty('Entries',36).GetValue($registry) | Where-Object { $idProp.GetValue($_) -eq 'weekly-report' }
+        if (!$report -or $catalog.GetMethod('Enabled',36).Invoke($registry,@($report.PSObject.BaseObject))) { throw 'Disable persistence' }
+        $rowsUI[0].Child.Children[0].Children[0].RaiseEvent($click)
+        if (!$catalog.GetMethod('Enabled',36).Invoke($registry,@($report.PSObject.BaseObject))) { throw 'Enable persistence' }
+        $imported = $catalog.GetMethod('ImportText',40).Invoke($null,@("$root\weekly-report\SKILL.md"))
+        try {
+            $catalog.GetMethod('Install',36).Invoke($registry,@('weekly-report',$imported))
+            throw 'Unexpected overwrite'
+        } catch { if ($_.Exception.GetBaseException().Message -ne 'DuplicateSkill') { throw } }
+        $ui.Close()
+        $dist = "$PSScriptRoot\dist\skills\v1"
+        if (Test-Path "$dist\index.txt") {
+            $library = $assembly.GetType('Your_Maid.OfficialLibrary')
+            $verifyIndex = $library.GetMethod('VerifyIndex',40)
+            $verifyFile = $library.GetMethod('VerifyFile',40)
+            $indexBytes = [IO.File]::ReadAllBytes("$dist\index.txt")
+            $remote = $verifyIndex.Invoke($null,(,$indexBytes))
+            if ($remote.Count -ne 2) { throw 'Unexpected catalog size' }
+            $indexBytes[0] = if ($indexBytes[0] -eq 65) { 66 } else { 65 }
+            try { $verifyIndex.Invoke($null,(,$indexBytes)); throw 'Unsigned manifest accepted' }
+            catch { if ($_.Exception.GetBaseException() -isnot [IO.InvalidDataException]) { throw } }
+            Add-Type -ReferencedAssemblies System.Net.Http -TypeDefinition @"
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+public sealed class FakeLibrary : HttpMessageHandler {
+    public string Root;
+    public bool Offline;
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token) {
+        if (req.Method != HttpMethod.Get || req.Content != null || req.RequestUri.Scheme != "https" ||
+            !req.RequestUri.AbsolutePath.StartsWith("/skills/v1/")) throw new Exception("Unexpected request");
+        if (Offline) return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
+        var bytes = File.ReadAllBytes(Path.Combine(Root,Path.GetFileName(req.RequestUri.AbsolutePath)));
+        return Task.FromResult(new HttpResponseMessage { Content = new ByteArrayContent(bytes) });
+    }
+}
+"@
+            $transport = [FakeLibrary]::new()
+            $transport.Root = $dist
+            $clientField = $library.GetField('Client',40)
+            $original = $clientField.GetValue($null)
+            $fakeClient = [Net.Http.HttpClient]::new($transport)
+            try {
+                $clientField.SetValue($null,$fakeClient)
+                $ui = New-TestCenter
+                $browse = $ui.FindName('BrowseButton')
+                $browse.IsEnabled = $true
+                $transport.Offline = $true
+                $browse.RaiseEvent($click)
+                if ($ui.FindName('Status').Text -ne $app.Resources['Ui.LibraryOffline']) { throw 'Offline UI' }
+                $transport.Offline = $false
+                $browse.RaiseEvent($click)
+                $cards = $ui.FindName('Rows').Children
+                if ($cards.Count -ne 2) { throw 'Browse online' }
+                $cards[0].Child.Children[0].Children[0].RaiseEvent($click)
+                if ($cards[0].Child.Children[0].Children.Count -ne 2) { throw 'Online install UI' }
+                $ui.Close()
+                'PASS: simulated outage, online catalog and one-click download'
+            } finally {
+                $clientField.SetValue($null,$original)
+                $fakeClient.Dispose()
+            }
+            foreach ($hash in $remote.Values) {
+                $md = [IO.File]::ReadAllBytes("$dist\$hash.md")
+                $body = $verifyFile.Invoke($null,@($hash,$md))
+                if ($body -notmatch 'name: (team-[a-z]+)') { throw 'Missing skill ID' }
+                if (!(Test-Path "$root\$($Matches[1])\SKILL.md")) {
+                    $installed = $catalog.GetMethod('Install',36).Invoke($registry,@($Matches[1],$body))
+                }
+                $md[0] = 0
+                try { $verifyFile.Invoke($null,@($hash,$md)); throw 'Bad hash accepted' }
+                catch { if ($_.Exception.GetBaseException() -isnot [IO.InvalidDataException]) { throw } }
+            }
+            'PASS: signed index, content integrity, tamper rejection and installation'
+        }
+        'PASS: offline skill install, search, enable, disable, duplicate rejection'
+        'PASS: skill discovery, invalid YAML, duplicate, tools, isolated injection'
+    } finally {
+        if ([IO.Directory]::Exists("$path-skills")) { [IO.Directory]::Delete("$path-skills",$true) }
+    }
     New-TestTurn $w 'cancel' 'partial'
     $chat.GetMethod('FinishReply',36).Invoke($w,@('stopped','partial'))
     New-TestTurn $w 'close' 'unfinished'
@@ -276,9 +407,35 @@ try {
         if (!$privacy.FindName('PrivateDefault').Content -or !$privacy.FindName('PrivacyTab').Header) { throw 'Privacy language' }
         $privacy.FindName('PrivacyTab').Header
         $privacy.Close()
+        $ui = New-TestCenter
+        $ui.Content.Measure([Windows.Size]::new(680,480))
+        if (!$ui.Title -or !$ui.FindName('ImportButton').Content) { throw 'Skill center language' }
+        $ui.Title
+        if (!$ui.FindName('BrowseButton').Content) { throw 'Official library language' }
+        if ($remote) {
+            $centerType.GetField('online',36).SetValue($ui,$remote)
+            [void]$centerType.GetMethod('Render',38).Invoke($ui,$null)
+            if ($ui.FindName('Rows').Children.Count -ne 2) { throw 'Online rows' }
+            $ui.FindName('Rows').Children[0].Child.Children[1].Children[0].Text
+        }
+        $ui.Close()
+        foreach ($installed in $true,$false) {
+            $dialog=$assembly.GetType('Your_Maid.SkillConsent').GetConstructors(36)[0].Invoke(@($workLog.PSObject.BaseObject,$installed))
+            $dialog.Content.Measure([Windows.Size]::new(540,560))
+            if (!$dialog.Title -or !$dialog.FindName('Allow').Content -or !$dialog.FindName('Reject').Content -or
+                $dialog.FindName('Scope').Text -ne ($app.Resources['Ui.ScopeTime'] + "`n`n" + $app.Resources['Ui.ScopeCount'])) { throw 'Skill consent' }
+            $dialog.FindName('Allow').Content
+            $dialog.Close()
+        }
         $privateTest = Open-TestChat $path
         $switchMode = $chat.GetMethod('SetPrivate',36)
+        foreach ($entry in $entries[0..6]) {
+            $select.Invoke($privateTest,@($entry))
+            $privateTest.FindName('SkillTag').Content
+            if (!$privateTest.FindName('SkillTag').ToolTip -or !$app.Resources['Ui.RemoveSkill']) { throw 'Skill language' }
+        }
         $switchMode.Invoke($privateTest,@($true))
+        if ($privateTest.FindName('SkillTag').Visibility -ne 'Collapsed') { throw 'Skill leaked into private chat' }
         if ($privateTest.FindName('PrivateButton').Content -ne $app.Resources['Ui.ExitPrivate']) { throw 'Exit label' }
         $switchMode.Invoke($privateTest,@($false))
         if ($privateTest.FindName('PrivateButton').Content -ne $app.Resources['Ui.PrivateChat']) { throw 'Private label' }

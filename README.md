@@ -1,6 +1,6 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.1 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.1-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.2 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.2-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
@@ -8,23 +8,31 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.1 更新内容
+### v0.3.2 更新内容
+
+- **7 个内置技能**　打开「添加文件 / 更多 → 使用技能」，选择会议纪要、文本润色、工作日志、计算器、日期计算、Excel 数据统计或生成 Word 文档。
+- **技能管理中心**　搜索、启停和导入本地技能。工作周报可离线安装。点击「官方技能库」才会联网获取目录，应用会验证目录签名和下载文件的 SHA-256。安装后的技能可离线使用。
+- **6 个本地 MCP 工具**　查询时间、统计文字、计算算式和日期、汇总 Excel 数值、生成 DOCX。需要工具的技能每次发送前都会请求授权，首次授权后自动部署本地服务。可在「部署 MCP」中关闭普通聊天的自动调用或卸载服务。
+- **办公文件与低配优化**　Excel 改为单遍读取，内置计算器、日期和 Excel 技能直接显示工具结果。改进了工具异常恢复和小屏幕窗口显示。界面支持简体中文、英语、日语、西班牙语和法语。
+
+### 会话与项目
 
 - 在左侧新建、搜索和管理会话。聊天记录保存在本机，重启后可继续上次对话。
 - 将项目关联到本地文件夹。各项目的会话、检索和说明相互独立，当前项目支持后台扫描和增量更新。
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.3.1）
+### 下载安装（v0.3.2）
 
-**[下载 Your-Maid v0.3.1 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.1-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.1)
+**[下载 Your-Maid v0.3.2 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.2-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.2)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-本版未进行代码签名。安装包 SHA-256 为 `4554049aeb99e1c5b96cc332bc98ef83510c629365d7b004e598cb200b2a3a52`。
+本版未进行代码签名。安装包 SHA-256 为 `9b48b3763bd0642f3695acf3516cd57f6c321fb7e02e72442924e1ef35e00e2e`。
 
 ### 开始使用
 
+- **办公工具**　部署后可在普通聊天输入 `(120+80)*15%` 或 `2026-01-01 + 7`。统计 Excel 时请添加一个工作簿，单次最多 10 万个数值、128 个数值列，包含隐藏单元格。生成 Word 文档时可自行选择保存位置。
 - **分析文件**　拖入 Word、Excel、文字型 PDF 或文本文件。直接点击「发送」即可总结，也可以输入问题，例如「这份合同的付款日期是哪天？」
 - **核对答案**　长文件可能只分析选段。重要数据请对照原文确认，扫描件需先进行 OCR 识别。
 - **控制桌宠**　按 Esc 停止生成。右键桌宠可调整闲逛设置或退出。模型闲置五分钟后自动卸载，下次使用时重新加载。
@@ -55,16 +63,23 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in v0.3.1
+### What’s new in v0.3.2
+
+- **Seven built-in skills.** Open **Files & more → Use a skill** for meeting minutes, text polishing, work logs, arithmetic, date calculations, Excel statistics and Word documents.
+- **Skill center.** Search, enable, disable or import local skills. Install Weekly report offline. Opening the official library fetches its catalog online. The app verifies the catalog signature and each downloaded file’s SHA-256. Installed skills work offline.
+- **Six local MCP tools.** Check the time, count characters, calculate expressions and dates, summarize Excel columns and create DOCX files. Skills request permission before each tool-assisted message. The first approval installs the bundled service. Use **Deploy MCP** to disable automatic calls in regular chats or uninstall the service.
+- **Office and performance improvements.** Excel files are read in one pass. The built-in calculator, date and Excel skills display tool results directly. This release improves recovery after tool failures and layout on smaller screens. The interface supports Simplified Chinese, English, Japanese, Spanish and French.
+
+### Chats and projects
 
 - Create, search and manage local conversations. Resume your last chat after restarting.
 - Link projects to folders. Projects keep separate chats, instructions and search results. The active project scans files in the background and tracks changes.
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.3.1)
+### Download and install (v0.3.2)
 
-**[Download the v0.3.1 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.1-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.1)
+**[Download the v0.3.2 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.2-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.2)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
@@ -72,11 +87,12 @@ Open **Settings → App language** to change the interface and default reply lan
 
 This release is unsigned. Verify the installer’s SHA-256 before running it.
 
-`4554049aeb99e1c5b96cc332bc98ef83510c629365d7b004e598cb200b2a3a52`
+`9b48b3763bd0642f3695acf3516cd57f6c321fb7e02e72442924e1ef35e00e2e`
 
 ### Getting started
 
-- **Analyze a file.** Drag a Word document, Excel workbook, text-based PDF, or plain text file into the chat. Click **发送** (Send) with an empty message to get a summary, or ask a question such as “When is payment due under this contract?”
+- **Office tools.** After deployment, try `(120+80)*15%` or `2026-01-01 + 7` in a regular chat. For Excel statistics, attach one workbook with up to 100,000 numeric values across 128 numeric columns. Hidden cells are included. Choose where to save generated Word documents.
+- **Analyze a file.** Drag a Word document, Excel workbook, text-based PDF, or plain text file into the chat. Click **Send** with an empty message to get a summary, or ask a question such as “When is payment due under this contract?”
 - **Check the answer.** For long files, the assistant may use selected passages. Verify important figures against the original. Scanned documents need OCR first.
 - **Control the assistant.** Press Esc to stop a response. Right-click the maid to adjust roaming or quit. The model unloads after five minutes of inactivity and reloads on demand.
 

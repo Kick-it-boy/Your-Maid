@@ -107,8 +107,10 @@ namespace Your_Maid
 
         private void Excel(Stream file)
         {
-            using (var book = ExcelReaderFactory.CreateReader(file))
+            using (var book = ExcelReaderFactory.CreateReader(file, new ExcelReaderConfiguration { SinglePassMode = true }))
             {
+                var row = new StringBuilder();
+                int scanned = 0;
                 do
                 {
                     if (book.VisibleState != "visible" && !string.IsNullOrEmpty(book.VisibleState)) continue;
@@ -116,7 +118,9 @@ namespace Your_Maid
                     while (book.Read())
                     {
                         CheckSize();
-                        var row = new StringBuilder();
+                        if ((scanned += Math.Max(1, book.FieldCount)) > 4000000)
+                            throw new InvalidDataException(L10n.Get("Long"));
+                        row.Clear();
                         for (int col = 0; col < book.FieldCount; col++)
                         {
                             var value = book.GetValue(col);

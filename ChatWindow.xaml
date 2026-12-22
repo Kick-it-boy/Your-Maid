@@ -47,8 +47,9 @@
        <Button.ContextMenu>
         <ContextMenu FontSize="17" Placement="Top">
          <MenuItem Tag="Add" Click="PickFiles"/>
-         <MenuItem Tag="Skill" IsEnabled="False"/>
-         <MenuItem Tag="Mcp" IsEnabled="False"/>
+         <MenuItem x:Name="SkillMenu" Tag="Skill"/>
+         <MenuItem x:Name="ManageSkills" Tag="SkillCenter" Click="OpenSkillCenter"/>
+         <MenuItem x:Name="ManageMcp" Tag="Mcp" Click="OpenMcp"/>
         </ContextMenu>
        </Button.ContextMenu>
       </Button>
@@ -142,6 +143,9 @@
      </DockPanel>
      <StackPanel DockPanel.Dock="Bottom">
       <TextBlock x:Name="SaveWarning" Text="{DynamicResource Ui.SaveWarning}" Foreground="#85224A" FontSize="14" TextWrapping="Wrap" Visibility="Collapsed"/>
+      <Button x:Name="SkillTag" Visibility="Collapsed" Click="RemoveSkill" HorizontalAlignment="Left"
+              Background="White" Foreground="#98234F" FontSize="15" Padding="12,5" Margin="0,0,0,4"
+              AutomationProperties.Name="{DynamicResource Ui.RemoveSkill}"/>
       <TextBlock x:Name="FileStatus" Foreground="#85224A" FontSize="14" TextWrapping="Wrap" Visibility="Collapsed"/>
       <ScrollViewer MaxHeight="88" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
        <WrapPanel x:Name="Attachments"/>

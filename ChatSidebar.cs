@@ -18,6 +18,7 @@ namespace Your_Maid
         private void UpdateSidebar()
         {
             PrivateButton.IsEnabled = PrivateInfo.IsEnabled = !Busy;
+            ManageMcp.IsEnabled = ManageSkills.IsEnabled = SkillTag.IsEnabled = SkillMenu.IsEnabled = !Busy;
             Sidebar.IsEnabled = historyStore != null && !Busy;
             AutoSearch.IsEnabled = EditProjectButton.IsEnabled = FilesButton.IsEnabled = Sidebar.IsEnabled;
             Sidebar.ToolTip = Busy ? L10n.Get("ChatBusy") : null;
@@ -114,6 +115,7 @@ namespace Your_Maid
 
         private void ResetView(string input)
         {
+            SelectSkill(null);
             Older.Visibility = Visibility.Collapsed;
             partialAnswer = checkpoint = activeEvidence = "";
             recentSources = Array.Empty<string>();

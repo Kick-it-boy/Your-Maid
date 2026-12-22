@@ -6,6 +6,7 @@ namespace Your_Maid
     {
         static L10n()
         {
+            AddMcpStrings();
             var labels = new Dictionary<string, string[]>
             {
                 { "PrivateChat", new[] { "临时聊天", "Temporary chat", "一時チャット", "Chat temporal", "Discussion temporaire" } },

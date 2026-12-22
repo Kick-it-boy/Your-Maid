@@ -16,13 +16,18 @@ try {
     & "$vs\MSBuild\Current\Bin\MSBuild.exe" Your-Maid.csproj /restore /p:Configuration=Release /p:OutDir=obj\Package\ /v:minimal
     if ($LASTEXITCODE) { throw 'Release build failed.' }
     $app = Get-Item 'obj\Package\Your-Maid.exe'
-    if ($app.VersionInfo.FileVersion.Trim() -ne '0.3.1.0') { throw 'Unexpected application version.' }
+    if ($app.VersionInfo.FileVersion.Trim() -ne '0.3.2.0') { throw 'Unexpected application version.' }
     foreach ($dll in 'Microsoft.Data.Sqlite','SQLitePCLRaw.core','SQLitePCLRaw.batteries_v2','SQLitePCLRaw.provider.winsqlite3') {
         if (!(Test-Path -LiteralPath "obj\Package\$dll.dll")) { throw "Missing SQLite component: $dll" }
     }
+    if (!(Test-Path -LiteralPath 'obj\Package\YamlDotNet.dll')) { throw 'Missing YAML reader.' }
+    foreach ($skill in Get-ChildItem 'Skills\BuiltIn' -Directory) {
+        $target = "obj\Package\Skills\BuiltIn\$($skill.Name)\SKILL.md"
+        if (!(Test-Path -LiteralPath $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash "$($skill.FullName)\SKILL.md").Hash) { throw "Missing or stale skill: $skill" }
+    }
     & $Compiler /Q "/DCrtDir=$($crt.FullName)" "$PSScriptRoot\Your-Maid.iss"
     if ($LASTEXITCODE) { throw 'Installer build failed.' }
-    $name = 'Your-Maid-0.3.1-win-x64-offline.exe'
+    $name = 'Your-Maid-0.3.2-win-x64-offline.exe'
     $digest = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
     "$digest  $name" | Set-Content "dist\$name.sha256" -Encoding ascii
     Get-Item "dist\$name" | Format-List FullName, Length

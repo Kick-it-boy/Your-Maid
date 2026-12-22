@@ -1,0 +1,34 @@
+<Window x:Class="Your_Maid.SkillCenter" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{DynamicResource Ui.SkillCenter}"
+ Width="740" Height="550" MinWidth="570" MinHeight="360" WindowStartupLocation="CenterOwner"
+ Background="#FFF2F6" Foreground="#562037" FontFamily="Microsoft YaHei UI" FontSize="16">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="White"/>
+   <Setter Property="Foreground" Value="#96234E"/>
+   <Setter Property="BorderBrush" Value="#EBB3C7"/>
+   <Setter Property="Padding" Value="12,6"/>
+   <Setter Property="Margin" Value="6,0,0,0"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="20">
+  <DockPanel DockPanel.Dock="Top">
+   <Button DockPanel.Dock="Right" x:Name="ImportButton" Click="Import" Content="{DynamicResource Ui.ImportSkill}"/>
+   <TextBlock Text="{DynamicResource Ui.SkillCenter}" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+  </DockPanel>
+  <WrapPanel DockPanel.Dock="Top" Margin="0,10,0,0">
+   <Button x:Name="BrowseButton" Click="BrowseOnline" Content="{DynamicResource Ui.OfficialLibrary}" Background="#FBD7E6"/>
+   <Button x:Name="LocalButton" Click="LocalOnly" Content="{DynamicResource Ui.LocalLibrary}" Visibility="Collapsed"/>
+  </WrapPanel>
+  <TextBlock x:Name="Help" DockPanel.Dock="Top" Text="{DynamicResource Ui.SkillHelp}" TextWrapping="Wrap" Margin="0,10"/>
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+   <Label Target="{Binding ElementName=Query}" Content="{DynamicResource Ui.SearchSkills}"/>
+   <Button DockPanel.Dock="Right" Content="×" ToolTip="{DynamicResource Ui.ClearSearch}" Click="Clear"/>
+   <TextBox x:Name="Query" Padding="8,5" VerticalContentAlignment="Center" TextChanged="Search"/>
+  </DockPanel>
+  <TextBlock DockPanel.Dock="Bottom" x:Name="Status" TextWrapping="Wrap" Foreground="#91204C" Margin="0,8,0,0"/>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel x:Name="Rows"/>
+  </ScrollViewer>
+ </DockPanel>
+</Window>
