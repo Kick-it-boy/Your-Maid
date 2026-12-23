@@ -54,6 +54,18 @@ class PetSizeProbe
             chat.Opacity=0;
             chat.ShowInTaskbar=false;
             chat.Show();
+            var web=ct.GetProperty("WebSearch",instance).GetValue(chat);
+            var method=web.GetType().GetMethod("SearchAsync",instance);
+            var parameters=method.GetParameters();
+            foreach (bool temporary in new[]{false,true,false}) {
+                ct.GetMethod("SetPrivate",instance).Invoke(chat,new object[]{temporary});
+                var task=method.Invoke(web,new object[]{"offline",Enum.ToObject(parameters[1].ParameterType,0),
+                    Enum.ToObject(parameters[2].ParameterType,0),System.Threading.CancellationToken.None});
+                var result=task.GetType().GetProperty("Result").GetValue(task);
+                if (result.GetType().GetProperty("Status",instance).GetValue(result).ToString() !=
+                    (temporary ? "Private" : "Disabled")) throw new Exception("Web search isolation");
+            }
+            Console.WriteLine("PASS chat web search isolation");
             int previous=0;
             foreach (int index in new[]{2,1,0,1,-1})
             {

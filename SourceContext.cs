@@ -14,7 +14,7 @@ namespace Your_Maid
 {
     public partial class ChatWindow
     {
-        // Only names and coverage are saved, never the assembled prompt.
+        // Only provenance metadata is saved, never the assembled prompt.
         internal sealed class Evidence
         {
             public Evidence() { }
@@ -22,6 +22,7 @@ namespace Your_Maid
             public bool[] Excerpts { get; set; }
             public bool Partial { get; set; }
             public bool Manual { get; set; }
+            public string[] WebUrls { get; set; }
         }
 
         private string[] recentSources = Array.Empty<string>();
@@ -33,7 +34,10 @@ namespace Your_Maid
             try
             {
                 var data = new JavaScriptSerializer().Deserialize<Evidence>(json);
-                if (data?.Names != null && data.Excerpts?.Length == data.Names.Length) return data;
+                if (data?.Names != null && data.Excerpts?.Length == data.Names.Length &&
+                    (data.WebUrls == null || (data.Names.Length > 0 && data.Names.Length <= 8 &&
+                    data.WebUrls.Length == data.Names.Length && data.Names.All(n => !string.IsNullOrWhiteSpace(n)) &&
+                    data.WebUrls.All(u => Uri.TryCreate(u,UriKind.Absolute,out var url) && url.Scheme == "https")))) return data;
             }
             catch (ArgumentException) { }
             catch (InvalidOperationException) { }

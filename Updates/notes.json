@@ -1,7 +1,7 @@
 {
-  "zh": "新增自动检查更新、按需下载和断点续传。安装前验证文件，更新中断后尝试恢复原版本。",
-  "en": "Automatic checks, resumable downloads and file verification. Interrupted updates can roll back.",
-  "ja": "更新の自動確認、差分ダウンロード、再開に対応。ファイルを検証し、中断時には復元を試みます。",
-  "es": "Búsqueda automática, descargas reanudables y verificación de archivos. Recuperación tras interrupciones.",
-  "fr": "Recherche automatique, reprise des téléchargements, vérification des fichiers et restauration après interruption."
+  "zh": "新增可选联网搜索，支持多平台检索、本地 AI 综合回答、可点击引用和多轮追问。联网搜索默认关闭，开启后会向外部平台发送关键词。",
+  "en": "Optional web search with local AI answers, clickable sources and follow-up questions. Off by default. Enabling search can send keywords to external services.",
+  "ja": "複数サイトの検索、ローカル AI による回答、出典リンク、追加質問に対応。初期設定はオフです。有効時は検索語を外部に送信します。",
+  "es": "Búsqueda web opcional con respuestas de IA local, enlaces y preguntas de seguimiento. Desactivada por defecto. Al activarla se pueden enviar palabras clave a servicios externos.",
+  "fr": "Recherche web facultative, réponses par IA locale, liens et questions de suivi. Désactivée par défaut. Une fois activée, elle peut transmettre des mots-clés à des services externes."
 }

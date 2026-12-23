@@ -35,7 +35,7 @@ function Invoke-Pet {
 Push-Location $root
 try {
     $null=New-Item -ItemType Directory -Path $src,$live
-    Copy-Item *.cs,*.xaml,*.csproj,App.config,Assets,Skills,Updates,Mcp -Destination $src -Recurse
+    Copy-Item *.cs,*.xaml,*.csproj,App.config,Assets,Skills,Updates,Mcp,Search -Destination $src -Recurse
     $null=New-Item -ItemType Directory "$src\Runtime\llama"
     Copy-Item Runtime\llama\*.exe,Runtime\llama\LICENSE-*,Runtime\llama\VERSION.txt "$src\Runtime\llama"
     Write-Text "$src\Updates\UpdatePublic.xml" ($rsa.ToXmlString($false))

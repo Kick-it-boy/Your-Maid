@@ -40,6 +40,18 @@
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
     <Compile Include="Updates\UpdateManifest.cs" />
+    <Compile Include="Search\WebSearch.cs" />
+    <Compile Include="Search\SearchPlan.cs" />
+    <Compile Include="Search\WebEvidence.cs" />
+    <Compile Include="ChatWebSearch.cs" />
+    <Compile Include="ChatWebAnswer.cs" />
+    <Compile Include="Search\DirectSearchProvider.cs" />
+    <Compile Include="Search\SearchSources.cs" />
+    <Compile Include="Search\PageText.cs" />
+    <Compile Include="Search\PageDownload.cs" />
+    <Compile Include="Search\WebPageReader.cs" />
+    <Compile Include="Search\WebSearchSession.cs" />
+    <Compile Include="Search\SearchStrings.cs" />
     <Compile Include="Updates\UpdateManager.cs" />
     <Compile Include="Updates\UpdateStrings.cs" />
     <Compile Include="Updates\SignedRelease.cs" />
@@ -57,6 +69,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.22" />
     <PackageReference Include="SQLitePCLRaw.bundle_winsqlite3" Version="2.1.11" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="DocSharp.Binary.Doc" Version="0.21.0" />

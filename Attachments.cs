@@ -123,10 +123,10 @@ namespace Your_Maid
                 Attachments.Children.Remove(chip);
                 previous = "";
                 Status("");
-                if (files.Count == 0) Hint.Text = L10n.Get("Hint");
+                if (files.Count == 0 && !WebSearch.Enabled) Hint.Text = L10n.Get("Hint");
             };
             Attachments.Children.Add(chip);
-            Hint.Text = L10n.Get("FileHint");
+            if (!WebSearch.Enabled) Hint.Text = L10n.Get("FileHint");
         }
 
         // Keep the opening context, then rank passages across the entire file.

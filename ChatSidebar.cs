@@ -17,6 +17,7 @@ namespace Your_Maid
 
         private void UpdateSidebar()
         {
+            RefreshWebControls();
             PrivateButton.IsEnabled = PrivateInfo.IsEnabled = !Busy;
             ManageMcp.IsEnabled = ManageSkills.IsEnabled = SkillTag.IsEnabled = SkillMenu.IsEnabled = !Busy;
             Sidebar.IsEnabled = historyStore != null && !Busy;
@@ -107,6 +108,7 @@ namespace Your_Maid
             ReadPage();
             foreach (var item in historyStore.Read(long.MaxValue, 6, true))
             {
+                if (Decode(item.Evidence)?.WebUrls != null) continue;
                 turns.Add(new { role = "user", content = item.Question });
                 turns.Add(new { role = "assistant", content = item.Answer });
             }
@@ -115,6 +117,8 @@ namespace Your_Maid
 
         private void ResetView(string input)
         {
+            WebSearch.Reset(temporary);
+            ResetWebControls();
             SelectSkill(null);
             Older.Visibility = Visibility.Collapsed;
             partialAnswer = checkpoint = activeEvidence = "";

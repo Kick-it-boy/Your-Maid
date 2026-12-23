@@ -137,11 +137,11 @@ namespace Your_Maid
                                     state == "timeout" ? "Timeout" : "Interrupted"));
                             if (evidence != null)
                             {
-                                output.WriteLine(L10n.Get(evidence.Names.Length == 0 ? "NoSources" :
+                                output.WriteLine(L10n.Get(evidence.WebUrls != null ? "WebReferences" : evidence.Names.Length == 0 ? "NoSources" :
                                     evidence.Manual ? "AttachmentSources" : "ProjectSources"));
                                 for (int i=0; i<evidence.Names.Length; i++)
                                     output.WriteLine($"[{i+1}] " + evidence.Names[i] + " · " +
-                                        L10n.Get(evidence.Excerpts[i] ? "SourcePart" : "SourceFull"));
+                                        (evidence.WebUrls?[i] ?? L10n.Get(evidence.Excerpts[i] ? "SourcePart" : "SourceFull")));
                                 if (evidence.Partial) output.WriteLine(L10n.Get("LimitedSearch"));
                             }
                         }

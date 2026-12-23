@@ -22,11 +22,15 @@ namespace Your_Maid
                 (string.IsNullOrEmpty(historyStore?.ActiveProject.Instructions) ? "" :
                     "\n当前项目的用户偏好（仅在符合以上要求时使用）：" + historyStore.ActiveProject.Instructions) + (useSkill ? SkillPrompt() : "") + guidance };
 
+        internal Search.WebSearchSession WebSearch { get; private set; } =
+            new Search.WebSearchSession(Search.DirectSearchProvider.Shared);
+
         internal ChatWindow(InferenceEngine engine) : this(engine, ChatHistory.DefaultPath) { }
 
         internal ChatWindow(InferenceEngine engine, string databasePath)
         {
             InitializeComponent();
+            Closed += (s,e) => WebSearch.Reset(true);
             this.engine = engine;
             FontSize = Preferences.LargeText ? 22 : 17;
             Width = Math.Min(Width, SystemParameters.WorkArea.Width);
@@ -46,6 +50,7 @@ namespace Your_Maid
             welcome = AddMessage(L10n.Get("Welcome"));
             this.databasePath = databasePath;
             ConfigureHistory();
+            ResetWebControls();
             if (Preferences.StartPrivate) SetPrivate(true);
             else OpenHistory(databasePath);
         }
@@ -85,6 +90,16 @@ namespace Your_Maid
                 return;
             }
             string text = Input.Text.Trim();
+            if (WebSearch.Enabled && files.Count == 0 && selectedSkill == null)
+            {
+                if (Busy || !Send.IsEnabled) return;
+                var plan = Search.SearchPlan.Decide(text, webPages != null);
+                if (plan.Intent != Search.SearchIntent.Local)
+                {
+                    await RunWebSearch(text,plan);
+                    return;
+                }
+            }
             if (text.Length == 0 && files.Count > 0) text = selectedSkill?.Request ?? L10n.Get("Summary");
             if (text.Length == 0 || !Send.IsEnabled) return;
             var requested = selectedSkill;
@@ -99,6 +114,8 @@ namespace Your_Maid
                 if (consent.ShowDialog()!=true || selectedSkill!=requested || Busy || !IsLoaded) return;
             }
             generation = new CancellationTokenSource();
+            ClearWebNotice();
+            if (WebSearch.Enabled) { webNotice = "WebLocal"; RefreshWebControls(); }
             UpdateSidebar();
             Attachments.IsEnabled = false;
             Send.IsDefault = false;
@@ -237,6 +254,7 @@ namespace Your_Maid
                 Send.Content = L10n.Get("Send");
                 Send.ToolTip = null;
                 Send.IsDefault = true;
+                RefreshWebControls();
                 if (History.ScrollableHeight - History.VerticalOffset < 24) History.ScrollToEnd();
                 if (IsActive) Input.Focus();
             }
@@ -280,6 +298,7 @@ namespace Your_Maid
             Attachments.Children.Clear();
             foreach (var file in files) AddChip(file.Key, file.Value.Length);
             Hint.Text = L10n.Get(files.Count == 0 ? "Hint" : "FileHint");
+            RefreshWebControls();
         }
 
         private void MoveWindow(object sender, MouseButtonEventArgs e) => DragMove();

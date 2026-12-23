@@ -23,6 +23,7 @@ try {
         if (!(Test-Path -LiteralPath "obj\Package\$dll.dll")) { throw "Missing SQLite component: $dll" }
     }
     if (!(Test-Path -LiteralPath 'obj\Package\YamlDotNet.dll')) { throw 'Missing YAML reader.' }
+    if (!(Test-Path -LiteralPath 'obj\Package\HtmlAgilityPack.dll')) { throw 'Missing HTML reader.' }
     foreach ($skill in Get-ChildItem 'Skills\BuiltIn' -Directory) {
         $target = "obj\Package\Skills\BuiltIn\$($skill.Name)\SKILL.md"
         if (!(Test-Path -LiteralPath $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash "$($skill.FullName)\SKILL.md").Hash) { throw "Missing or stale skill: $skill" }

@@ -127,6 +127,43 @@
         <TextBlock x:Name="FolderLabel" FontSize="13" Foreground="#875069" TextTrimming="CharacterEllipsis"/>
        </StackPanel>
      </DockPanel>
+     <Grid DockPanel.Dock="Bottom" Margin="0,7,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <ToggleButton x:Name="WebToggle" Click="ToggleWeb" Cursor="Hand" Padding="12,6" VerticalAlignment="Center"
+                    FontSize="15" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{DynamicResource Ui.WebSearchTitle}">
+       <ToggleButton.Template>
+        <ControlTemplate TargetType="ToggleButton">
+         <Border x:Name="Pill" Background="White" BorderBrush="#DCA7BB" BorderThickness="1" CornerRadius="17" Padding="{TemplateBinding Padding}">
+          <StackPanel Orientation="Horizontal" TextElement.Foreground="{TemplateBinding Foreground}">
+           <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.45"
+                 Data="M 10,1 A 9,9 0 1 0 10,19 A 9,9 0 1 0 10,1 M 1,10 H 19 M 10,1 C 4,5 4,15 10,19 C 16,15 16,5 10,1"/>
+           <TextBlock Text="{DynamicResource Ui.WebSearchTitle}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+           <TextBlock x:Name="Tick" Text="✓" Margin="6,0,0,0" Visibility="Collapsed" FontWeight="Bold"/>
+          </StackPanel>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True">
+           <Setter TargetName="Pill" Property="Background" Value="#C42565"/>
+           <Setter TargetName="Pill" Property="BorderBrush" Value="#C42565"/>
+           <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+           <Setter Property="Foreground" Value="White"/>
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="#92204C"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="#592138"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Pill" Property="Opacity" Value=".55"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </ToggleButton.Template>
+       <ToggleButton.Style><Style TargetType="ToggleButton"><Setter Property="Foreground" Value="#78475D"/></Style></ToggleButton.Style>
+      </ToggleButton>
+      <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+       <TextBlock x:Name="WebStatus" FontSize="14" TextWrapping="Wrap" Foreground="#7B3855" AutomationProperties.LiveSetting="Polite"/>
+       <TextBlock x:Name="WebKeywords" FontSize="15" FontWeight="SemiBold" Foreground="#932350" TextTrimming="CharacterEllipsis"
+                  ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Visibility="Collapsed"/>
+       <ProgressBar x:Name="WebProgress" Height="4" Margin="0,4,0,0" Visibility="Collapsed"
+                    Foreground="#CD3371" Background="#F7CBDC" BorderThickness="0" AutomationProperties.Name="{DynamicResource Ui.WebSearchSearching}"/>
+      </StackPanel>
+     </Grid>
      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
       <Button x:Name="Send" DockPanel.Dock="Right" Content="{DynamicResource Ui.Send}" MinWidth="96" Margin="10,0,0,0" Click="SendMessage" IsDefault="True"/>
       <Border Background="White" BorderBrush="#DE94B1" BorderThickness="1" CornerRadius="11" Padding="12,8">

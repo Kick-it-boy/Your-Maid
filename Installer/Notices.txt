@@ -12,6 +12,7 @@ Includes Microsoft Visual C++ Redistributable runtime components.
 Installer created with Inno Setup (https://jrsoftware.org/).
 
 Offline document readers
+HtmlAgilityPack 1.13.2 (MIT, see Readers/HtmlAgilityPack.txt)
 PdfPig 0.1.16 (Apache 2.0, see Apache-2.0.txt and Readers/PdfPig-notices.txt)
 ExcelDataReader 3.9.0 and DocSharp.Binary.Doc/Common 0.21.0 (MIT, see Readers)
 Microsoft.Bcl.HashCode and System.* support libraries (MIT, see Readers/Dotnet.txt)

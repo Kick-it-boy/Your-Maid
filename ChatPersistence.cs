@@ -81,6 +81,12 @@ namespace Your_Maid
                     case "timeout": answer = WithNote(answer, L10n.Get("Timeout")); break;
                 }
                 var evidence = Decode(item.Evidence);
+                if (evidence?.WebUrls != null)
+                {
+                    RestoreWebReply(AddMessage(answer,false,at++),answer,evidence,
+                        latest && item.State == "complete",item.Question);
+                    continue;
+                }
                 ShowEvidence(AddMessage(answer, false, at++), evidence);
                 if (latest && (item.State == "complete" || item.State == "no_sources"))
                     recentSources = evidence != null && !evidence.Manual ? evidence.Names : Array.Empty<string>();

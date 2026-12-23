@@ -8,6 +8,7 @@ namespace Your_Maid
         {
             AddMcpStrings();
             AddUpdateStrings();
+            AddSearchStrings();
             var labels = new Dictionary<string, string[]>
             {
                 { "PrivateChat", new[] { "临时聊天", "Temporary chat", "一時チャット", "Chat temporal", "Discussion temporaire" } },
