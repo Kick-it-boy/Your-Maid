@@ -1,6 +1,6 @@
 # Windows PowerShell 5.1. The scheduled copy and pinned release live outside the checkout.
 [CmdletBinding()]
-param([switch]$Apply,[switch]$Probe,[switch]$V2)
+param([switch]$Apply,[switch]$Probe,[switch]$V2,[switch]$PinBridge)
 $ErrorActionPreference='Stop'
 $homeDir=Join-Path $env:LOCALAPPDATA 'Your-Maid-Release'
 $generation=if ($V2) {'v2'} else {'v1'}
@@ -54,6 +54,7 @@ function Put-Index($key,$etag) {
 $null=New-Item -ItemType Directory -Path $tmp -Force
 try {
     if ($Apply -and $Probe) { throw 'Choose Apply or Probe' }
+    if ($PinBridge -and $V2) { throw 'Long-lived metadata is restricted to the legacy bridge' }
     $rclone=(Get-Command rclone.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $csp=[Security.Cryptography.CspParameters]::new(24)
     $csp.KeyContainerName="Your-Maid.Updates.$generation"
@@ -72,13 +73,17 @@ try {
     $culture=[Globalization.CultureInfo]::InvariantCulture
     $expiry=[DateTimeOffset]::ParseExact([regex]::Match($payload,$pattern).Groups['date'].Value,$format,$culture,[Globalization.DateTimeStyles]::AssumeUniversal)
     $now=[DateTimeOffset]::UtcNow
-    if (!$Probe -and $expiry -gt $now.AddDays(10)) {
+    if (!$V2 -and ($version -ne '0.3.6' -or $index.manifestSha256 -cne 'b8ca4333249a01acaaafed78d9282f74e1043387a0c8bed4d30cd352db71ae09')) {
+        throw 'Unexpected legacy bridge version or manifest'
+    }
+    if (!$Probe -and ((!$PinBridge -and $expiry -gt $now.AddDays(10)) -or ($PinBridge -and $expiry -gt $now.AddYears(4)))) {
         Record "OK v$version expires $($expiry.ToString('u')) - no write"
         return
     }
     $manifest=Public-Bytes "$base/releases/$version/manifest.json"
     if ((Digest $manifest 'SHA256') -ne $index.manifestSha256) { throw 'Manifest digest mismatch' }
-    $date=$now.AddDays(30).ToString($format,$culture)
+    $until=if ($PinBridge) {$now.AddYears(5)} else {$now.AddDays(30)}
+    $date=$until.ToString($format,$culture)
     $next=$payload -creplace $pattern,('"expiresUtc":"'+$date+'"')
     $data=$utf8.GetBytes($next)
     [byte[]]$candidate=$rsa.SignData($data,'SHA256')+$data
@@ -103,6 +108,10 @@ try {
     } elseif ($Apply) {
         Put-Index $key $etag
         if ((Read-Index (Public-Bytes "$base/latest.signed")) -cne $next) { throw 'Public index differs after renewal' }
+        if ($PinBridge) {
+            [IO.File]::WriteAllBytes("$homeDir\bridge-before.signed",$current)
+            [IO.File]::WriteAllBytes("$homeDir\bridge-0.3.6.signed",$candidate)
+        }
         Record "RENEWED v$version until $date"
     } else { Record "DRY RUN v$version would renew to $date" }
 } catch {

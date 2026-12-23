@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <AssemblyName>Your-Maid-Recovery</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>true</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="BackupHash.local" LogicalName="BackupHash"/>
+    <EmbeddedResource Include="..\Updates\UpdatePublic.v2.xml" LogicalName="Updates.xml"/>
+    <EmbeddedResource Include="..\Skills\LibraryPublic.v2.xml" LogicalName="SkillCatalog.xml"/>
+  </ItemGroup>
+  <Target Name="CheckLocalPin" BeforeTargets="PrepareForBuild" Condition="!Exists('$(MSBuildProjectDirectory)\BackupHash.local')">
+    <Error Text="Missing private backup checksum. See RecoveryTool/README.md before building." />
+  </Target>
+</Project>

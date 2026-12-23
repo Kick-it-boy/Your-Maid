@@ -57,9 +57,15 @@ Tests/Test-UpdateWindow.ps1 覆盖中断和 HTTP 响应分支。Tests/Test-Updat
 3. `./Updates/Publish.ps1 -Probe -Publish` 用独立 updates-probes/随机标识 目录测试两轮小型文本文件。省略 -Publish 可离线验证。测试数据保留在对应目录。
 4. 仅正式发布时运行 `./Updates/Publish.ps1 -Publish`。通过 maid:your-maid-ai 枚举已存在的对象键，跳过同摘要对象，上传缺失对象并从公网流式回读校验，然后上传不可变版本清单并校验，最后切换 latest.signed 并回读验签。首次发布需要上传全部唯一文件。已存在的对象按键复用，未逐一重新下载，客户端安装前仍须校验文件长度与摘要。发布操作应串行执行。
 
-5. 过渡版专用操作：先发布 v2 技能库及 v2 索引，验证成功后才运行 Updates/Publish.ps1 -Publish -LegacyBridge。旧通道仅允许 0.3.6。后续版本只运行默认的 -Publish。Tests/VerifyPublicChannels.ps1 分别按两代公钥检查公网更新和技能签名。Tests/Test-ReleaseBridge.ps1 -From 0.3.5 -Public 可用 obj/ReleaseBase035 下保留的完整正式包验证实际增量下载，另支持 0.3.4 和 obj/ReleaseBase034。
+5. 旧通道已冻结在 0.3.6。Publish.ps1 禁止通过 -LegacyBridge 覆盖公网索引。原机使用 Renew-Index.ps1 -PinBridge -Apply 以旧密钥为指定的 0.3.6 清单签发五年兼容索引，不能用于 v2。已签发的索引到期时间为 2031-12-23 02:44:01 UTC。请勿删除 R2 旧通道及共享对象。长期有效的索引有更长的重放窗口，限此过渡版使用。
 
-索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期只影响更新检查与安装授权，已安装的程序仍可运行。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
+Tests/VerifyPublicChannels.ps1 检查两代公网签名。Tests/Test-ReleaseBridge.ps1 -From 0.3.5 -Public 使用 obj/ReleaseBase035 下保留的正式包，检查签名有效期边界和实际增量下载，另支持 0.3.4 和 obj/ReleaseBase034。
+
+v2 索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期只影响更新检查与安装授权，已安装的程序仍可运行。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
+
+### 发布电脑迁移
+
+在原机使用 PowerShell 7.4+ 运行 RecoveryTool/Build-Kit.ps1 生成独立的 Windows x64 离线工具包。Tests/Test-RecoveryKit.ps1 在原机用真实备份和临时密钥容器演练，不能替代另一台电脑的验证。详见[迁移说明](../RecoveryTool/README.md)。新机只接管 v2 自动续签。v1 私钥不可从此备份恢复，五年后未升级的用户需手动安装，或在到期前使用保留的旧密钥再次签发。
 
 ### 发布电脑自动续签
 

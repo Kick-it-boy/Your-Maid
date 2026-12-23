@@ -30,6 +30,19 @@ foreach($bin in $asm,$helper) {
         $signed=if($Public){$http.GetByteArrayAsync("updates/$gen/latest.signed").GetAwaiter().GetResult()}else{[IO.File]::ReadAllBytes("$pwd\dist\updates\$gen\latest.signed")}
         $valid=$verify.Invoke($null,@([byte[]]$signed,$false))
         if (($null -ne $valid) -ne ($gen -eq 'v1')) {throw 'Wrong bridge signature generation'}
+        if ($gen -eq 'v1' -and $Public) {
+            $preview=$bin.GetType('Your_Maid.Updates.SignedRelease').GetMethod('Preview',40)
+            $index=[Text.Encoding]::UTF8.GetString($valid)|ConvertFrom-Json
+            $expiry=[DateTimeOffset]::Parse($index.expiresUtc)
+            if ($index.version -ne '0.3.6' -or $expiry -lt [DateTimeOffset]::Parse('2031-12-23T02:44:01Z')) {throw 'Unexpected bridge lifetime'}
+            $target=$http.GetByteArrayAsync('updates/v1/releases/0.3.6/manifest.json').GetAwaiter().GetResult()
+            foreach($delta in -1,1) {
+                $sim=$preview.Invoke($null,@([byte[]]$signed,$pub,$target,[version]'1.0.0',$expiry.AddSeconds($delta)))
+                $want=if($delta -lt 0){'Available'}else{'Expired'}
+                if ("$(Field $sim Status)" -ne $want){throw "Wrong status near expiry: expected $want"}
+            }
+            Write-Host "PASS $From $($bin.GetName().Name) expiry boundary $($index.expiresUtc)"
+        }
     }
 }
 $status=Field $plan Status

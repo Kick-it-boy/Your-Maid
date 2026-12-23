@@ -1,6 +1,16 @@
 /.vs/
 /bin/
 /obj/
+/RecoveryTool/bin/
+/RecoveryTool/obj/
+/RecoveryTool/BackupHash.local
+Your-Maid-Recovery-Kit*.zip*
+*.p12
+*.p8
+*.pkcs8
+*.pem
+*.dpapi.*
+rclone.conf*
 /dist/
 /Models/
 /packages/

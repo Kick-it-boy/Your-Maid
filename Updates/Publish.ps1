@@ -2,6 +2,7 @@
 param([switch]$Publish,[switch]$Probe,[switch]$LegacyBridge,[string]$NotesFile="$PSScriptRoot\notes.json",
       [ValidateRange(1,90)][int]$Days=30)
 $ErrorActionPreference='Stop'
+if ($Publish -and $LegacyBridge -and !$Probe) { throw 'The v1 bridge is frozen. Use Renew-Index.ps1 -PinBridge for the pinned 0.3.6 index only.' }
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $package="$root\obj\Package"
 $generation=if ($LegacyBridge) {'v1'} else {'v2'}
