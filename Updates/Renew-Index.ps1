@@ -1,13 +1,15 @@
 # Windows PowerShell 5.1. The scheduled copy and pinned release live outside the checkout.
 [CmdletBinding()]
-param([switch]$Apply,[switch]$Probe)
+param([switch]$Apply,[switch]$Probe,[switch]$V2)
 $ErrorActionPreference='Stop'
 $homeDir=Join-Path $env:LOCALAPPDATA 'Your-Maid-Release'
+$generation=if ($V2) {'v2'} else {'v1'}
+if ($V2) { $homeDir=Join-Path $homeDir 'v2' }
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 $log="$homeDir\renew.log"
 $tmp=Join-Path $homeDir ([guid]::NewGuid().ToString('N'))
-$remote='maid:your-maid-ai/updates/v1'
-$base='https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/updates/v1'
+$remote="maid:your-maid-ai/updates/$generation"
+$base="https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/updates/$generation"
 $prefix="Your-Maid/stable/v1"+[char]10
 $pattern='"expiresUtc":"(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)"'
 function Record($text) {
@@ -54,7 +56,7 @@ try {
     if ($Apply -and $Probe) { throw 'Choose Apply or Probe' }
     $rclone=(Get-Command rclone.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $csp=[Security.Cryptography.CspParameters]::new(24)
-    $csp.KeyContainerName='Your-Maid.Updates.v1'
+    $csp.KeyContainerName="Your-Maid.Updates.$generation"
     $csp.Flags=[Security.Cryptography.CspProviderFlags]::UseExistingKey
     $rsa=[Security.Cryptography.RSACryptoServiceProvider]::new(3072,$csp)
     if ($rsa.ToXmlString($false) -cne [IO.File]::ReadAllText("$homeDir\UpdatePublic.xml").Trim()) { throw 'Unexpected signing identity' }

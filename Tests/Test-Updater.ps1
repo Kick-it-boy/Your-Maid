@@ -56,7 +56,7 @@ try {
     $source=$source.Replace('change.Apply();','change.Apply(); if (File.Exists("cut-first")) Environment.Exit(71);').Replace('tx.Install(args[2]);','tx.Install(args[2]); if (File.Exists("cut-last")) Environment.Exit(72);')
     $source=$source.Replace('changes[i].Undo();','changes[i].Undo(); if (File.Exists("cut-undo")) Environment.Exit(73);')
     [IO.File]::WriteAllText("$work\Updater.cs",$source,$utf8)
-    & $csc /nologo /target:winexe /define:UPDATER "/resource:$work\key.xml,UpdatePublic.xml" "/out:$work\Your-Maid.Updater.exe" "$root\VersionInfo.cs" "$root\Updates\UpdateManifest.cs" "$root\Updates\UpdateManager.cs" "$root\Updates\SignedRelease.cs" "$root\Updates\Recovery.cs" "$work\Updater.cs"
+    & $csc /nologo /target:winexe /define:UPDATER "/resource:$work\key.xml,UpdatePublic.xml" "/out:$work\Your-Maid.Updater.exe" "$root\VersionInfo.cs" "$root\Updates\UpdateManifest.cs" "$root\Updates\UpdateManager.cs" "$root\Updates\TrustedSigners.cs" "$root\Updates\SignedRelease.cs" "$root\Updates\Recovery.cs" "$work\Updater.cs"
     if ($LASTEXITCODE) { throw 'Updater compile failed' }
     foreach ($case in 'runtime-corrupt','model-missing','success','fail-start','locked','tampered','bad-object','expired','cut-first','cut-last') {
         $dir="$work\$case"

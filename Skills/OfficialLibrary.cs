@@ -13,7 +13,7 @@ namespace Your_Maid
 {
     internal static class OfficialLibrary
     {
-        private const string BaseUrl = "https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/skills/v1/";
+        private const string BaseUrl = "https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/skills/v2/";
         private static readonly HttpClient Client = new HttpClient(new HttpClientHandler {
             AllowAutoRedirect=false, UseCookies=false
         });
@@ -54,16 +54,11 @@ namespace Your_Maid
 
         internal static Dictionary<SkillDefinition,string> VerifyIndex(byte[] bytes)
         {
+            if (bytes == null || bytes.Length > 262144) throw new InvalidDataException();
             var parts = Utf8.GetString(bytes).Split('.');
             if (parts.Length != 2) throw new InvalidDataException();
             var data = Convert.FromBase64String(parts[1]);
-            using (var reader = new StreamReader(typeof(OfficialLibrary).Assembly.GetManifestResourceStream("LibraryPublic.xml")))
-            using (var rsa = new RSACryptoServiceProvider(new CspParameters(24)))
-            {
-                rsa.PersistKeyInCsp = false;
-                rsa.FromXmlString(reader.ReadToEnd());
-                if (!rsa.VerifyData(data,"SHA256",Convert.FromBase64String(parts[0]))) throw new InvalidDataException();
-            }
+            if (!TrustedSigners.VerifyCatalog(data,Convert.FromBase64String(parts[0]))) throw new InvalidDataException();
             var entries = new JavaScriptSerializer().Deserialize<Dictionary<string,string>[]>(Utf8.GetString(data));
             var result = new Dictionary<SkillDefinition,string>();
             var names = new HashSet<string>();

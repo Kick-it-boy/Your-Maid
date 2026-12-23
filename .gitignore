@@ -12,5 +12,8 @@
 *.pdb
 *.pfx
 *.key
+*.dpapi
+*.encrypted.pem
+Your-Maid-v2-encrypted.zip*
 .env
 .env.*

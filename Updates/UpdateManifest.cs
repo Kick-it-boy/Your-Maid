@@ -14,7 +14,9 @@ namespace Your_Maid.Updates
     // Data validation only. Authentication of the release index belongs to the distribution layer.
     internal static class UpdateFormat
     {
-        internal const string Root = "updates/v1/";
+        internal const string Root = "updates/v2/";
+        // Both generations use the original immutable, SHA-256 addressed object store.
+        internal const string Objects = "updates/v1/objects/";
         internal const int MaxBytes = 1024 * 1024;
 
         internal static Version ParseVersion(string value)
@@ -98,7 +100,7 @@ namespace Your_Maid.Updates
         internal string Component { get; }
         internal long Size { get; }
         internal string Sha256 { get; }
-        internal string ObjectKey => UpdateFormat.Root + "objects/" + Sha256;
+        internal string ObjectKey => UpdateFormat.Objects + Sha256;
 
         internal UpdateFile(XmlElement item)
         {

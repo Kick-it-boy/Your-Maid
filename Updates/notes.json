@@ -1,7 +1,7 @@
 {
-  "zh": "新增可选联网搜索，支持多平台检索、本地 AI 综合回答、可点击引用和多轮追问。联网搜索默认关闭，开启后会向外部平台发送关键词。",
-  "en": "Optional web search with local AI answers, clickable sources and follow-up questions. Off by default. Enabling search can send keywords to external services.",
-  "ja": "複数サイトの検索、ローカル AI による回答、出典リンク、追加質問に対応。初期設定はオフです。有効時は検索語を外部に送信します。",
-  "es": "Búsqueda web opcional con respuestas de IA local, enlaces y preguntas de seguimiento. Desactivada por defecto. Al activarla se pueden enviar palabras clave a servicios externos.",
-  "fr": "Recherche web facultative, réponses par IA locale, liens et questions de suivi. Désactivée par défaut. Une fois activée, elle peut transmettre des mots-clés à des services externes."
+  "zh": "签名密钥迁移过渡版。安装后自动使用新版更新和技能库通道，无需配置或重新下载模型。",
+  "en": "Signing key transition. After installation the app switches to the new update and skill feeds automatically. No setup or model download is needed.",
+  "ja": "署名鍵の移行版です。更新とスキルの配信先を自動で切り替えます。設定やモデルの再ダウンロードは不要です。",
+  "es": "Transición de claves de firma. La aplicación cambia automáticamente de canal para las actualizaciones y habilidades. No hace falta configurar nada ni descargar el modelo de nuevo.",
+  "fr": "Transition des clés de signature. Les mises à jour et les compétences basculent automatiquement vers les nouveaux canaux. Aucun réglage ni nouveau téléchargement du modèle."
 }

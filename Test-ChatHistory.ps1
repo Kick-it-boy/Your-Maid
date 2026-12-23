@@ -129,7 +129,7 @@ try {
             throw 'Unexpected overwrite'
         } catch { if ($_.Exception.GetBaseException().Message -ne 'DuplicateSkill') { throw } }
         $ui.Close()
-        $dist = "$PSScriptRoot\dist\skills\v1"
+        $dist = "$PSScriptRoot\dist\skills\v2"
         if (Test-Path "$dist\index.txt") {
             $library = $assembly.GetType('Your_Maid.OfficialLibrary')
             $verifyIndex = $library.GetMethod('VerifyIndex',40)
@@ -151,7 +151,7 @@ public sealed class FakeLibrary : HttpMessageHandler {
     public bool Offline;
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token) {
         if (req.Method != HttpMethod.Get || req.Content != null || req.RequestUri.Scheme != "https" ||
-            !req.RequestUri.AbsolutePath.StartsWith("/skills/v1/")) throw new Exception("Unexpected request");
+            !req.RequestUri.AbsolutePath.StartsWith("/skills/v2/")) throw new Exception("Unexpected request");
         if (Offline) return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
         var bytes = File.ReadAllBytes(Path.Combine(Root,Path.GetFileName(req.RequestUri.AbsolutePath)));
         return Task.FromResult(new HttpResponseMessage { Content = new ByteArrayContent(bytes) });

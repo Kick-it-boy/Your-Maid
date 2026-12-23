@@ -1,17 +1,15 @@
 # Windows PowerShell 5.1. Build locally by default. -Publish uses the maintainer's maid remote.
-param([switch]$Publish,[switch]$InitializeKey)
+param([switch]$Publish)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-$out = "$PSScriptRoot\dist\skills\v1"
+$out = "$PSScriptRoot\dist\skills\v2"
 $null = New-Item -ItemType Directory -Path $out -Force
 $utf8 = [Text.UTF8Encoding]::new($false,$true)
 $key = [Security.Cryptography.CspParameters]::new(24)
-$key.KeyContainerName = 'Your-Maid.SkillCatalog.v1'
-$key.Flags = [Security.Cryptography.CspProviderFlags]::UseNonExportableKey
-$pub = "$PSScriptRoot\Skills\LibraryPublic.xml"
-if (!$InitializeKey -or (Test-Path $pub)) { $key.Flags = [Security.Cryptography.CspProviderFlags]::UseExistingKey }
+$key.KeyContainerName = 'Your-Maid.SkillCatalog.v2'
+$key.Flags = [Security.Cryptography.CspProviderFlags]::UseExistingKey
+$pub = "$PSScriptRoot\Skills\LibraryPublic.v2.xml"
 $rsa = [Security.Cryptography.RSACryptoServiceProvider]::new(3072,$key)
-if ($InitializeKey -and !(Test-Path $pub)) { [IO.File]::WriteAllText($pub,$rsa.ToXmlString($false),$utf8) }
 if ([IO.File]::ReadAllText($pub).Trim() -ne $rsa.ToXmlString($false)) { throw 'Wrong signing identity' }
 $items = @()
 $objects = @()
@@ -34,9 +32,9 @@ Copy-Item Installer\Apache-2.0.txt "$out\Apache-2.0.txt"
 Write-Host "Signed $($items.Count) skills in $out"
 if (!$Publish) { return }
 if (!((rclone listremotes) -contains 'maid:')) { throw 'Configure the maid R2 remote first.' }
-$base='https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/skills/v1'
+$base='https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/skills/v2'
 foreach ($file in ($objects + 'Apache-2.0.txt' + 'index.txt')) {
-    & rclone copyto "$out\$file" "maid:your-maid-ai/skills/v1/$file" --s3-no-check-bucket --header-upload 'Cache-Control: no-cache'
+    & rclone copyto "$out\$file" "maid:your-maid-ai/skills/v2/$file" --s3-no-check-bucket --checksum --header-upload 'Cache-Control: no-cache'
     if ($LASTEXITCODE) { throw "Upload failed for $file" }
     $url="$base/$file"
     $resp=Invoke-WebRequest -UseBasicParsing $url -TimeoutSec 30

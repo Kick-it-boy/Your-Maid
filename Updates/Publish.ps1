@@ -1,11 +1,13 @@
 # Windows PowerShell. Default is local only. -Probe always uses an isolated R2 prefix.
-param([switch]$Publish,[switch]$Probe,[string]$NotesFile="$PSScriptRoot\notes.json",
+param([switch]$Publish,[switch]$Probe,[switch]$LegacyBridge,[string]$NotesFile="$PSScriptRoot\notes.json",
       [ValidateRange(1,90)][int]$Days=30)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $package="$root\obj\Package"
-$out="$root\dist\updates"
-$prefix='updates/v1'
+$generation=if ($LegacyBridge) {'v1'} else {'v2'}
+$out="$root\dist\updates\$generation"
+$prefix="updates/$generation"
+$pin=if ($LegacyBridge) {'UpdatePublic.xml'} else {'UpdatePublic.v2.xml'}
 $scope='stable'
 if ($Probe) {
     $prefix='updates-probes/'+[guid]::NewGuid().ToString('N')
@@ -21,7 +23,7 @@ $signType=$asm.GetType('Your_Maid.Updates.SignedRelease',$true)
 $verify=$signType.GetMethod('Verify',40)
 $notes=[IO.File]::ReadAllText($NotesFile,$utf8) | ConvertFrom-Json
 $csp=[Security.Cryptography.CspParameters]::new(24)
-$csp.KeyContainerName='Your-Maid.Updates.v1'
+$csp.KeyContainerName="Your-Maid.Updates.$generation"
 $csp.Flags=[Security.Cryptography.CspProviderFlags]::UseExistingKey
 $rsa=[Security.Cryptography.RSACryptoServiceProvider]::new(3072,$csp)
 
@@ -41,12 +43,14 @@ function Send-File($path,$key,[switch]$Mutable) {
     $options=@('--s3-no-check-bucket','--retries','2')
     if ($Mutable) { $options+=@('--ignore-times','--header-upload','Cache-Control: no-store') }
     else { $options+=@('--immutable','--checksum') }
-    & rclone copyto $path "$remote/$key" @options
+    $store=if (!$Probe -and $key.StartsWith('objects/')) {'maid:your-maid-ai/updates/v1'} else {$remote}
+    & rclone copyto $path "$store/$key" @options
     if ($LASTEXITCODE) { throw "Upload failed: $key" }
 }
 
 function Test-Public($key,$digest,[long]$length) {
-    $request=[Net.WebRequest]::Create("$base/$key")
+    $origin=if (!$Probe -and $key.StartsWith('objects/')) {$base.Replace('/updates/v2','/updates/v1')} else {$base}
+    $request=[Net.WebRequest]::Create("$origin/$key")
     $request.AllowAutoRedirect=$false
     $request.Timeout=60000
     $response=$request.GetResponse()
@@ -61,7 +65,7 @@ function Test-Public($key,$digest,[long]$length) {
             if ($actual -ne $digest) { throw "Digest mismatch: $key" }
         } finally { $sha.Dispose(); $stream.Dispose() }
     } finally { $response.Dispose() }
-    Write-Host "Verified $base/$key"
+    Write-Host "Verified $origin/$key"
 }
 
 function Publish-Version($manifest,$sources) {
@@ -70,6 +74,7 @@ function Publish-Version($manifest,$sources) {
     $doc=$utf8.GetString($bytes) | ConvertFrom-Json
     $version=$doc.version
     if (!$Probe -and $version -ne $asm.GetName().Version.ToString(3)) { throw 'Stale package' }
+    if ($LegacyBridge -and !$Probe -and $version -ne '0.3.6') { throw 'v1 reserved for the 0.3.6 bridge' }
     $objects=@{}
     foreach ($file in $doc.files) {
         $path=$sources.($file.path)
@@ -101,6 +106,22 @@ function Publish-Version($manifest,$sources) {
             throw 'Refusing rollback'
         }
     }
+    if (!$Probe -and !$LegacyBridge) {
+        $shared=@(& rclone lsf 'maid:your-maid-ai/updates/v1/objects' --files-only --s3-no-check-bucket)
+        if ($LASTEXITCODE) { throw 'Could not inventory shared objects' }
+        foreach ($hash in $shared) { $existing["objects/$hash"]=$true }
+    }
+    if (!$Probe -and $LegacyBridge) {
+        $bridge="$root\dist\updates\v2"
+        if ((Get-FileHash "$bridge\manifest.json").Hash -ne $digest) { throw 'Bridge manifest mismatch' }
+        $v2=$base.Replace('/updates/v1','/updates/v2')
+        $web=[Net.WebClient]::new()
+        try { $ready=$web.DownloadData("$v2/latest.signed") } finally { $web.Dispose() }
+        Test-Envelope $ready
+        if ([Convert]::ToBase64String($ready) -cne [Convert]::ToBase64String([IO.File]::ReadAllBytes("$bridge\latest.signed"))) {
+            throw 'Publish and verify v2 before the bridge'
+        }
+    }
     $count=0
     foreach ($hash in $objects.Keys) {
         $key="objects/$hash"
@@ -120,6 +141,7 @@ function Publish-Version($manifest,$sources) {
     if ([Convert]::ToBase64String($public) -cne [Convert]::ToBase64String($envelope)) { throw 'Stale public index' }
     # Advance the local renewal pin only after a successful production publication.
     $renewal=Join-Path $env:LOCALAPPDATA 'Your-Maid-Release'
+    if (!$LegacyBridge) { $renewal=Join-Path $renewal 'v2' }
     if (!$Probe -and (Test-Path -LiteralPath "$renewal\approved.signed")) {
         [IO.File]::WriteAllBytes("$renewal\approved.signed",$envelope)
     }
@@ -128,7 +150,7 @@ function Publish-Version($manifest,$sources) {
 }
 
 try {
-    if ($rsa.ToXmlString($false) -cne [IO.File]::ReadAllText("$PSScriptRoot\UpdatePublic.xml").Trim()) {
+    if ($rsa.ToXmlString($false) -cne [IO.File]::ReadAllText("$PSScriptRoot\$pin").Trim()) {
         throw 'Signing identity mismatch'
     }
     if (!$Probe) {

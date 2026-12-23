@@ -96,7 +96,7 @@ function Test-SignedPreview([byte[]]$data,$expected) {
 Test-SignedPreview ([byte[]]::new(0)) Untrusted
 Test-SignedPreview ([byte[]]::new(66000)) Untrusted
 Test-SignedPreview (ConvertTo-Bytes $index) Untrusted
-$path="$PSScriptRoot\..\dist\updates\latest.signed"
+$path="$PSScriptRoot\..\dist\updates\v2\latest.signed"
 if (Test-Path $path) {
     $data=[IO.File]::ReadAllBytes($path)
     Test-SignedPreview $data Current
@@ -107,6 +107,6 @@ if (Test-Path $path) {
     }
     Write-Host 'PASS current signed release and tampering checks'
 }
-$probe="$PSScriptRoot\..\dist\updates\probe\latest.signed"
+$probe="$PSScriptRoot\..\dist\updates\v2\probe\latest.signed"
 if (Test-Path $probe) { Test-SignedPreview ([IO.File]::ReadAllBytes($probe)) Untrusted }
 Write-Host 'PASS signature rejection in five languages'

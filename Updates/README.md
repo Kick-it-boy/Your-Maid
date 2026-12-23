@@ -1,5 +1,22 @@
 # Your-Maid 文件级更新协议 v1
 
+## 公钥轮换与过渡版本
+
+协议版本和密钥代次分别管理。签名封装、稳定版前缀和技能库索引格式保持 v1。每份索引只有一个签名。过渡版会依次尝试同一用途的两把内置 RSA-3072 公钥，任一验证成功后再检查内容。更新文件摘要、过期时间、禁止降级及安装前复验逻辑保持不变。
+
+| 验证端 | 嵌入的公钥 |
+| --- | --- |
+| 主程序检查更新、独立更新器安装 | Updates/UpdatePublic.xml 和 Updates/UpdatePublic.v2.xml |
+| 主程序读取官方技能库 | Skills/LibraryPublic.xml 和 Skills/LibraryPublic.v2.xml |
+
+信任列表集中在 Updates/TrustedSigners.cs。更新器不包含技能公钥。不得从网络响应、配置或安装目录动态加载公钥。密钥文件只包含 Modulus 和 Exponent。不要把私钥、加密备份、恢复码或 DPAPI 文件放入仓库。
+
+1. 0.3.4、0.3.5 的更新器只认第一代。updates/v1/latest.signed 持续用旧密钥续签 0.3.6，旧客户端可直接升级。保留 skills/v1/ 及旧版文件。
+2. 0.3.6 起使用 updates/v2/ 和 skills/v2/。两个更新通道共用 updates/v1/objects/ 下的内容寻址文件，不要清理仍被任一清单引用的对象。旧入口不跟随后续新版。
+3. 两类密钥可独立轮换。确认旧入口迁移安排后，在新的受信任构建中从对应列表移除待退役密钥及其资源，并更新测试预期。仅停止旧密钥签名不会使已发客户端撤销信任。
+
+Release 构建后用 Windows PowerShell 5.1 运行 Tests/Test-KeyRotation.ps1 检查实际程序和内嵌更新器。加 -Public 可复核正式索引。Tests/Test-CrossVersion.ps1 在独立构建中替换为四把临时密钥，测试错误用途、未知签名、内容篡改及测试通道隔离，并模拟旧签名触发升级、回滚后换新签名重试。测试中的版本号是夹具标识，已发布的旧二进制不具备双公钥能力。
+
 外部分发数据统一交给 SignedRelease.Preview，由应用内置公钥验签。UpdateManager.Preview 仅用于已验签的载荷与本地测试。预览本身不访问网络，联网与下载由 UpdateService 执行。
 
 ## 第三阶段检查和提醒
@@ -31,26 +48,28 @@ Windows PowerShell 使用 -STA 运行 Tests/Test-UpdateWindow.ps1，可离线测
 
 Tests/Test-UpdateWindow.ps1 覆盖中断和 HTTP 响应分支。Tests/Test-Updater.ps1 在首次替换、最后替换及恢复途中强制退出测试更新器。Tests/Test-CrossVersion.ps1 在 obj 下复制项目，使用一次性密钥、本地 HTTP 模拟处理器和隐藏窗口的测试驱动构建两个 WPF 版本。测试复制本地模型并通过实际更新按钮执行升级，检查回退、重启和模型完整性。需要 Visual Studio 构建工具、项目依赖和本地模型。运行成功自动清理，失败保留隔离目录供排查。测试不会发布版本。
 
-## 第二阶段发布操作
+## 正式发布操作
 
-在项目根目录用 Windows PowerShell 执行。正式签名身份保存在发布者 Windows 用户的非导出型 CSP 容器 Your-Maid.Updates.v1 中。Initialize-Key.ps1 仅用于首次建钥。已有公钥时不要重新生成。更换账号或丢失容器后无法继续使用原身份签名，轮换前需要向已有客户端分发新信任锚。此签名仅用于更新协议，不涉及 Windows 安装程序签名。
+在项目根目录用 Windows PowerShell 5.1 执行。默认发布端使用 Your-Maid.Updates.v2 和 Your-Maid.SkillCatalog.v2，保留旧版签名容器。原发布电脑通过 PowerShell 7.4+ 的 Updates/Enable-V2Signers.ps1 从本机已有的加密备份配置 Windows 用户容器。脚本不会初始化 v1，也不能替代新电脑上的恢复操作。此签名不涉及 Windows 安装程序签名。
 
 1. 更新 Updates/notes.json 五种语言的发布说明，运行 `./Installer/Build.ps1`。obj/update-sources.json 是本地源文件映射，含绝对路径，不得上传。
-2. 运行 `./Updates/Publish.ps1` 重新校验实际文件，生成 dist/updates/manifest.json 和 latest.signed，默认仅本地签名。执行 `./Tests/Test-Updates.ps1` 需要对应版本的 bin/Release 构建。
+2. 运行 `./Updates/Publish.ps1` 重新校验实际文件，生成 dist/updates/v2/manifest.json 和 latest.signed，默认仅本地签名。执行 `./Tests/Test-Updates.ps1` 需要对应版本的 bin/Release 构建。
 3. `./Updates/Publish.ps1 -Probe -Publish` 用独立 updates-probes/随机标识 目录测试两轮小型文本文件。省略 -Publish 可离线验证。测试数据保留在对应目录。
 4. 仅正式发布时运行 `./Updates/Publish.ps1 -Publish`。通过 maid:your-maid-ai 枚举已存在的对象键，跳过同摘要对象，上传缺失对象并从公网流式回读校验，然后上传不可变版本清单并校验，最后切换 latest.signed 并回读验签。首次发布需要上传全部唯一文件。已存在的对象按键复用，未逐一重新下载，客户端安装前仍须校验文件长度与摘要。发布操作应串行执行。
+
+5. 过渡版专用操作：先发布 v2 技能库及 v2 索引，验证成功后才运行 Updates/Publish.ps1 -Publish -LegacyBridge。旧通道仅允许 0.3.6。后续版本只运行默认的 -Publish。Tests/VerifyPublicChannels.ps1 分别按两代公钥检查公网更新和技能签名。Tests/Test-ReleaseBridge.ps1 -From 0.3.5 -Public 可用 obj/ReleaseBase035 下保留的完整正式包验证实际增量下载，另支持 0.3.4 和 obj/ReleaseBase034。
 
 索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期只影响更新检查与安装授权，已安装的程序仍可运行。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
 
 ### 发布电脑自动续签
 
-在已成功发布正式版的 Windows 账户下运行一次 `.\Updates\Install-Renewal.ps1`。需要本机密钥容器、rclone 的 maid 连接及首次注册时的 dist/updates/latest.signed。任务 Your-Maid-Renew-Stable-Index 在登录及本地时间每天 12:00 运行，失败后每隔两小时重试，最多三次。任务以普通用户身份运行，不保存登录密码。电脑离线或用户未登录时无法续签，恢复后可补签。
+在原发布账户下，分别执行 Updates/Install-Renewal.ps1（兼容通道）和 Updates/Install-Renewal.ps1 -V2（新通道）。首次注册需要对应的 dist/updates/v1 或 dist/updates/v2 下的 latest.signed、密钥容器和 rclone 的 maid 连接。任务 Your-Maid-Renew-Stable-Index 及 Your-Maid-Renew-Stable-Index-v2 分别使用本地目录 Your-Maid-Release 及其 v2 子目录，在登录及本地时间每天 12:00 运行，失败后每隔两小时重试，最多三次。任务以普通用户身份运行，不保存登录密码。电脑离线或用户未登录时无法续签，恢复后可补签。
 
 任务使用 %LOCALAPPDATA%\Your-Maid-Release 下的独立脚本副本、公开密钥和批准的签名索引 approved.signed，日志为 renew.log。脚本有修改时重新执行安装脚本。正式发布脚本仅在 R2 回读验证成功后更新本机批准记录。发布及续签应使用相同电脑和账户。
 
 剩余 10 天以内时才续签到当时起 30 天。除时间字段外，线上索引必须与本机批准记录一致。脚本先验签并核对清单 SHA-256，再通过 If-Match 条件写入 latest.signed，最后回读验签。发布中途碰到冲突或版本不符会停止。续签不更新安装包、版本清单、Git 标签或仓库中的构建产物。
 
-Windows PowerShell 5.1 运行 Renew-Index.ps1 默认仅检查。-Probe 在独立的 updates-probes 前缀验证写入并清理测试对象。-Apply 在达到阈值时写正式索引。停用可执行 Disable-ScheduledTask -TaskName Your-Maid-Renew-Stable-Index。
+Windows PowerShell 5.1 运行 Renew-Index.ps1 默认仅检查兼容通道，指定 -V2 操作新通道。-Probe 在独立的 updates-probes 前缀验证写入并清理测试对象。-Apply 在达到阈值时写正式索引。停用可执行 Disable-ScheduledTask -TaskName Your-Maid-Renew-Stable-Index。
 
 发布后用 Windows PowerShell 执行 `./Tests/VerifyPublicUpdates.ps1`。它使用 obj/Package 中的正式应用调用公网检查，要求签名有效且状态为 Current，并验证公网清单与本地打包清单一致，再将主程序分两段下载并核对 SHA-256。此测试只读取公网内容，不发布也不安装。
 
@@ -68,8 +87,8 @@ Windows PowerShell 5.1 运行 Renew-Index.ps1 默认仅检查。-Probe 在独立
 
 | 路径 | 内容 |
 | --- | --- |
-| `updates/v1/latest.signed` | 签名封装，内部 JSON 最多 64 KiB |
-| `updates/v1/releases/<version>/manifest.json` | 对应版本的完整基线原始字节，最多 1 MiB |
+| `updates/v1/latest.signed` 与 `updates/v2/latest.signed` | 签名封装，内部 JSON 最多 64 KiB |
+| `updates/{v1,v2}/releases/<version>/manifest.json` | 对应版本的完整基线原始字节，最多 1 MiB |
 | `updates/v1/objects/<sha256>` | 按内容寻址的原始文件，无压缩 |
 
 两个 JSON 根对象均要求 schema 数字 1、product 字符串 Your-Maid、channel 字符串 stable、platform 字符串 win-x64 和 version 字符串。拒绝多余、重复或缺失字段。摘要一律为 64 位小写十六进制 SHA-256。

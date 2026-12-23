@@ -55,6 +55,7 @@
     <Compile Include="Updates\UpdateManager.cs" />
     <Compile Include="Updates\UpdateStrings.cs" />
     <Compile Include="Updates\SignedRelease.cs" />
+    <Compile Include="Updates\TrustedSigners.cs" />
     <Compile Include="Updates\UpdateService.cs" />
     <Compile Include="Updates\UpdateLaunch.cs" />
     <EmbeddedResource Include="$(IntermediateOutputPath)Your-Maid.Updater.exe">
@@ -64,6 +65,9 @@
     <Compile Include="Updates\UpdateWindow.xaml.cs" />
     <EmbeddedResource Include="Updates\UpdatePublic.xml">
       <LogicalName>UpdatePublic.xml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Updates\UpdatePublic.v2.xml">
+      <LogicalName>UpdatePublic.v2.xml</LogicalName>
     </EmbeddedResource>
     <Reference Include="System.IO.Compression" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.22" />
@@ -97,6 +101,9 @@
     <Compile Include="Skills\OfficialLibrary.cs" />
     <EmbeddedResource Include="Skills\LibraryPublic.xml">
       <LogicalName>LibraryPublic.xml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Skills\LibraryPublic.v2.xml">
+      <LogicalName>LibraryPublic.v2.xml</LogicalName>
     </EmbeddedResource>
     <Page Include="Skills\SkillCenter.xaml" />
     <Compile Include="Skills\SkillCenter.xaml.cs" />
@@ -154,9 +161,12 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
-    <UpdaterSource Include="VersionInfo.cs;Updates\UpdateManifest.cs;Updates\UpdateManager.cs;Updates\SignedRelease.cs;Updates\Updater.cs;Updates\Recovery.cs" />
+    <UpdaterSource Include="VersionInfo.cs;Updates\UpdateManifest.cs;Updates\UpdateManager.cs;Updates\TrustedSigners.cs;Updates\SignedRelease.cs;Updates\Updater.cs;Updates\Recovery.cs" />
     <UpdaterKey Include="Updates\UpdatePublic.xml">
       <LogicalName>UpdatePublic.xml</LogicalName>
+    </UpdaterKey>
+    <UpdaterKey Include="Updates\UpdatePublic.v2.xml">
+      <LogicalName>UpdatePublic.v2.xml</LogicalName>
     </UpdaterKey>
   </ItemGroup>
   <Target Name="BuildUpdater" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="@(UpdaterSource);@(UpdaterKey);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)Your-Maid.Updater.exe">

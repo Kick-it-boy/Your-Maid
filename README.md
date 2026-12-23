@@ -1,6 +1,6 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.5 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.5-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.6 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
@@ -8,13 +8,17 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.5 更新内容
+### v0.3.6 更新内容
+
+- **签名密钥过渡**　主程序、独立更新器和官方技能库现可验证新旧两代签名。安装后自动使用新通道，无需导入证书、更改设置或重新下载模型。
+- **旧版仍可升级**　0.3.4 和 0.3.5 保留原更新入口。请在「设置 → 常规 → 检查更新」中选择「立即更新」并等待应用重启。标准安装从 0.3.5 升级约需 2.34 MB，从 0.3.4 升级约需 2.51 MB。
+- **离线安装**　使用 0.3.3 或更早版本、无法联网或不能正常更新时，退出应用并将完整安装包安装到原目录。
+
+### 联网搜索
 
 - **按需联网搜索**　点击输入框下方的「联网搜索」即可开启。应用按问题类型并行查询 Microsoft Learn、维基百科或 Crossref 中的两个平台，由本机 Qwen 整理回答。点击回答中的编号可查看原始网页。
 - **继续追问**　可复用上一轮资料。问题、回答、来源标题和链接保存在本机，网页正文不写入历史。重新打开会话后，再次开启联网搜索即可根据已保存的回答追问。
 - **隐私与限制**　联网搜索默认关闭，临时聊天中不可用。开启后，外部平台可能收到关键词、语言偏好及网页请求，关键词可能包含原问题全文。请勿输入机密信息。搜索范围有限，重要结论请核对原文。
-
-**从 v0.3.4 升级**　打开「设置 → 常规 → 检查更新」，选择「立即更新」。标准安装只需下载 4 个变化文件，约 2.51 MB，无需重新下载模型。使用 v0.3.3 或更早版本时，请先退出应用，再用完整安装包安装到原目录。
 
 ### 自动更新
 
@@ -41,13 +45,13 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.3.5）
+### 下载安装（v0.3.6）
 
-**[下载 Your-Maid v0.3.5 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.5-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.5)
+**[下载 Your-Maid v0.3.6 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.6)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `12783a81b05a21015c8389086873bfb045341086be26cff99cfd7aff36a20f1c`。
+安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `44b19f8e3c12a4a44c3c7a457c33a3a05e2626c0e03e5b4ded24d72285a320d6`。
 
 ### 开始使用
 
@@ -82,13 +86,17 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in v0.3.5
+### What’s new in v0.3.6
+
+- **Signing key transition.** The app, standalone updater and official skill catalog accept both generations of signatures. Once installed, the app switches to the new feeds automatically. No certificate import, settings change or model download is required.
+- **Upgrading from v0.3.4 or v0.3.5.** The original feed remains available. Open **Settings → General → Check for updates**, select **Update now** and wait for the app to restart. Standard installations download about 2.34 MB from v0.3.5 or 2.51 MB from v0.3.4.
+- **Offline installation.** For v0.3.3 or earlier, offline PCs or failed updates, close the app and run the full installer in the existing installation folder.
+
+### Web search
 
 - **Optional web search.** Turn on **Web search** below the chat box. The app selects two sources from Microsoft Learn, Wikipedia and Crossref and queries them in parallel. Qwen writes the answer locally. Click a numbered citation to open the original page.
 - **Follow-up questions.** Reuse previous results. Questions, answers, source titles and links are saved locally. Page bodies stay out of chat history. After reopening a chat, enable web search again to ask about the saved answer.
 - **Privacy and limits.** Web search is off by default and unavailable in temporary chats. When enabled, external services may receive keywords, language preferences and page requests. Keywords may include the entire question. Keep confidential information out of searches and verify important claims against the original sources.
-
-**Upgrading from v0.3.4?** Go to **Settings → General → Check for updates** and choose **Update now**. A standard installation downloads four changed files (about 2.51 MB) and reuses the existing model. For v0.3.3 or earlier, close the app and run the full installer in the same folder.
 
 ### Automatic updates
 
@@ -115,9 +123,9 @@ Open **Settings → General → Desktop pet size** and choose Small (default, 96
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.3.5)
+### Download and install (v0.3.6)
 
-**[Download the v0.3.5 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.5-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.5)
+**[Download the v0.3.6 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.6)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
@@ -125,7 +133,7 @@ Open **Settings → App language** to change the interface and default reply lan
 
 The Windows installer is not code-signed. Verify the installer’s SHA-256 before running it.
 
-`12783a81b05a21015c8389086873bfb045341086be26cff99cfd7aff36a20f1c`
+`44b19f8e3c12a4a44c3c7a457c33a3a05e2626c0e03e5b4ded24d72285a320d6`
 
 ### Getting started
 
