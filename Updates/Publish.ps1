@@ -118,6 +118,11 @@ function Publish-Version($manifest,$sources) {
     try { $public=$client.DownloadData("$base/latest.signed") } finally { $client.Dispose() }
     Test-Envelope $public
     if ([Convert]::ToBase64String($public) -cne [Convert]::ToBase64String($envelope)) { throw 'Stale public index' }
+    # Advance the local renewal pin only after a successful production publication.
+    $renewal=Join-Path $env:LOCALAPPDATA 'Your-Maid-Release'
+    if (!$Probe -and (Test-Path -LiteralPath "$renewal\approved.signed")) {
+        [IO.File]::WriteAllBytes("$renewal\approved.signed",$envelope)
+    }
     Write-Host "Verified $base/latest.signed uploaded=$count reused=$($objects.Count-$count)"
     return $count
 }

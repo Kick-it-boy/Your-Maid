@@ -40,7 +40,17 @@ Tests/Test-UpdateWindow.ps1 覆盖中断和 HTTP 响应分支。Tests/Test-Updat
 3. `./Updates/Publish.ps1 -Probe -Publish` 用独立 updates-probes/随机标识 目录测试两轮小型文本文件。省略 -Publish 可离线验证。测试数据保留在对应目录。
 4. 仅正式发布时运行 `./Updates/Publish.ps1 -Publish`。通过 maid:your-maid-ai 枚举已存在的对象键，跳过同摘要对象，上传缺失对象并从公网流式回读校验，然后上传不可变版本清单并校验，最后切换 latest.signed 并回读验签。首次发布需要上传全部唯一文件。已存在的对象按键复用，未逐一重新下载，客户端安装前仍须校验文件长度与摘要。发布操作应串行执行。
 
-索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期前使用原打包产物重新签发，避免重新构建导致同版本清单变化。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
+索引默认有效 30 天，可用 -Days 指定 1 到 90 天。到期只影响更新检查与安装授权，已安装的程序仍可运行。发布端回读失败时检查远端状态，脚本不会自动撤销已写入的对象。
+
+### 发布电脑自动续签
+
+在已成功发布正式版的 Windows 账户下运行一次 `.\Updates\Install-Renewal.ps1`。需要本机密钥容器、rclone 的 maid 连接及首次注册时的 dist/updates/latest.signed。任务 Your-Maid-Renew-Stable-Index 在登录及本地时间每天 12:00 运行，失败后每隔两小时重试，最多三次。任务以普通用户身份运行，不保存登录密码。电脑离线或用户未登录时无法续签，恢复后可补签。
+
+任务使用 %LOCALAPPDATA%\Your-Maid-Release 下的独立脚本副本、公开密钥和批准的签名索引 approved.signed，日志为 renew.log。脚本有修改时重新执行安装脚本。正式发布脚本仅在 R2 回读验证成功后更新本机批准记录。发布及续签应使用相同电脑和账户。
+
+剩余 10 天以内时才续签到当时起 30 天。除时间字段外，线上索引必须与本机批准记录一致。脚本先验签并核对清单 SHA-256，再通过 If-Match 条件写入 latest.signed，最后回读验签。发布中途碰到冲突或版本不符会停止。续签不更新安装包、版本清单、Git 标签或仓库中的构建产物。
+
+Windows PowerShell 5.1 运行 Renew-Index.ps1 默认仅检查。-Probe 在独立的 updates-probes 前缀验证写入并清理测试对象。-Apply 在达到阈值时写正式索引。停用可执行 Disable-ScheduledTask -TaskName Your-Maid-Renew-Stable-Index。
 
 发布后用 Windows PowerShell 执行 `./Tests/VerifyPublicUpdates.ps1`。它使用 obj/Package 中的正式应用调用公网检查，要求签名有效且状态为 Current，并验证公网清单与本地打包清单一致，再将主程序分两段下载并核对 SHA-256。此测试只读取公网内容，不发布也不安装。
 
