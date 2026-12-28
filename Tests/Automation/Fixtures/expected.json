@@ -1,0 +1,96 @@
+{
+  "week_start": "2026-12-21",
+  "counts": {
+    "clients": 6,
+    "reports": 5,
+    "ready": 4,
+    "data_error": 1,
+    "draft_error": 0
+  },
+  "skipped": [
+    "F"
+  ],
+  "metric_order": [
+    "cpl_cents",
+    "close_rate_pct",
+    "roas",
+    "leads_change_pct"
+  ],
+  "rows": {
+    "A": [
+      [
+        2000,
+        21.82,
+        10.91,
+        37.5
+      ],
+      []
+    ],
+    "B": [
+      [
+        2500,
+        21.43,
+        8,
+        -30
+      ],
+      [
+        "LEADS_DOWN"
+      ]
+    ],
+    "C": [
+      [
+        null,
+        null,
+        0,
+        -100
+      ],
+      [
+        "LEADS_DOWN",
+        "ZERO_LEADS"
+      ]
+    ],
+    "D": [
+      [
+        null,
+        null,
+        null,
+        null
+      ],
+      [],
+      "MISSING_CURRENT"
+    ],
+    "E": [
+      [
+        3333,
+        33.33,
+        2.5,
+        null
+      ],
+      [
+        "NO_BASELINE"
+      ]
+    ]
+  },
+  "manifest_json": [
+    {
+      "report_key": "A|2026-12-21",
+      "revision": 1
+    },
+    {
+      "report_key": "B|2026-12-21",
+      "revision": 1
+    },
+    {
+      "report_key": "C|2026-12-21",
+      "revision": 1
+    },
+    {
+      "report_key": "D|2026-12-21",
+      "revision": 1
+    },
+    {
+      "report_key": "E|2026-12-21",
+      "revision": 1
+    }
+  ]
+}

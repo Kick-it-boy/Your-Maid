@@ -1,7 +1,7 @@
 {
-  "zh": "签名密钥迁移过渡版。安装后自动使用新版更新和技能库通道，无需配置或重新下载模型。",
-  "en": "Signing key transition. After installation the app switches to the new update and skill feeds automatically. No setup or model download is needed.",
-  "ja": "署名鍵の移行版です。更新とスキルの配信先を自動で切り替えます。設定やモデルの再ダウンロードは不要です。",
-  "es": "Transición de claves de firma. La aplicación cambia automáticamente de canal para las actualizaciones y habilidades. No hace falta configurar nada ni descargar el modelo de nuevo.",
-  "fr": "Transition des clés de signature. Les mises à jour et les compétences basculent automatiquement vers les nouveaux canaux. Aucun réglage ni nouveau téléchargement du modèle."
+  "zh": "支持粘贴多行文字、截图和文件，新增粘贴按钮。截图通过 Windows 本地 OCR 提取文字，请核对识别结果。办公自动化侧栏为预览，客户周报尚未开放。",
+  "en": "Paste multiline text, screenshots and files with Ctrl+V or the paste button. Check text extracted locally by Windows OCR. The automation sidebar is a preview. Weekly client reports are not yet available.",
+  "ja": "複数行のテキスト、スクリーンショット、ファイルの貼り付けに対応しました。Windows OCR の認識結果をご確認ください。業務自動化サイドバーはプレビュー版で、顧客別週次レポートはまだ利用できません。",
+  "es": "Pega texto multilínea, capturas y archivos con Ctrl+V o el botón de pegar. Revisa el texto extraído localmente con OCR de Windows. La barra de automatización es preliminar. Los informes semanales aún no están disponibles.",
+  "fr": "Collez du texte multiligne, des captures et des fichiers avec Ctrl+V ou le bouton Coller. Vérifiez le texte extrait localement par Windows OCR. Le volet d’automatisation est en aperçu. Les rapports hebdomadaires ne sont pas encore disponibles."
 }

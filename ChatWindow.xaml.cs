@@ -39,7 +39,14 @@ namespace Your_Maid
             Closed += (s, e) => { engine.Changed -= ShowState; CloseHistory(); generation?.Cancel(); reading.Cancel(); };
             PreviewKeyDown += (s, e) =>
             {
-                if (e.Key != Key.Escape || generation == null) return;
+                if (e.Key != Key.Escape) return;
+                if (AutomationPanel.Visibility == Visibility.Visible)
+                {
+                    e.Handled = true;
+                    SetAutomationOpen(false);
+                    return;
+                }
+                if (generation == null) return;
                 e.Handled = true;
                 generation.Cancel();
             };
@@ -299,6 +306,22 @@ namespace Your_Maid
             foreach (var file in files) AddChip(file.Key, file.Value.Length);
             Hint.Text = L10n.Get(files.Count == 0 ? "Hint" : "FileHint");
             RefreshWebControls();
+        }
+
+        private void ToggleAutomation(object sender, RoutedEventArgs e) =>
+            SetAutomationOpen(AutomationPanel.Visibility != Visibility.Visible);
+
+        private void DismissAutomation(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            SetAutomationOpen(false);
+        }
+
+        private void SetAutomationOpen(bool open)
+        {
+            AutomationPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            ChatBody.IsEnabled = !open;
+            (open ? FoldAutomation : AutomationButton).Focus();
         }
 
         private void MoveWindow(object sender, MouseButtonEventArgs e) => DragMove();

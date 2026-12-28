@@ -58,6 +58,42 @@ try {
         } finally { $migration.Dispose() }
     } finally { $db.Dispose() }
     $w = Open-TestChat $path
+    # Exercise routed paste without reading or overwriting the user's clipboard.
+    $box = $w.FindName('Input')
+    $paste = [Windows.Input.ApplicationCommands]::Paste
+    $reader = $chat.GetField('ReadClipboard',36)
+    $originalReader = $reader.GetValue($w)
+    $clip = [Windows.DataObject]::new()
+    $reader.SetValue($w,[Func[Windows.IDataObject]]{return $clip})
+    try {
+        $box.Text = 'abc'
+        $box.Select(1,1)
+        $clip.SetText("line1`nline2")
+        if (!$paste.CanExecute($null,$box)) { throw 'Paste disabled' }
+        $paste.Execute($null,$box)
+        if ($box.Text -ne "aline1`r`nline2c") { throw 'Multiline selection paste' }
+        $clip.SetText('X')
+        $w.FindName('PasteButton').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+        if ($box.Text -ne "aline1`r`nline2Xc") { throw 'Paste button or caret' }
+        $clip = [Windows.DataObject]::new()
+        $clip.SetImage([Windows.Media.Imaging.WriteableBitmap]::new(200,120,96,96,[Windows.Media.PixelFormats]::Bgra32,$null))
+        if (!$paste.CanExecute($null,$box)) { throw 'Image paste disabled' }
+        $paste.Execute($null,$box)
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while ($chat.GetField('importing',36).GetValue($w)) {
+            if ($timer.Elapsed.TotalSeconds -gt 15) { throw 'Image paste timeout' }
+            $w.Dispatcher.Invoke([Action]{},[Windows.Threading.DispatcherPriority]::Background)
+            Start-Sleep -Milliseconds 20
+        }
+        if ($w.FindName('FileStatus').Text -notlike 'Screenshot-*' -or $box.Text -ne "aline1`r`nline2Xc") {
+            throw 'Blank screenshot should report an error and keep the draft'
+        }
+        Write-Output 'PASS: routed multiline paste, paste button, blank screenshot and draft preservation'
+    } finally {
+        $reader.SetValue($w,$originalReader)
+        $box.Clear()
+        $chat.GetMethod('Status',36).Invoke($w,@(''))
+    }
     $messages = $w.FindName('Messages').Children
     $db = $chat.GetField('historyStore',36).GetValue($w)
     $export = $store.GetMethod('Export',36)

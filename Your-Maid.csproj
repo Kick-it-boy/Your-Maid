@@ -78,6 +78,14 @@
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="DocSharp.Binary.Doc" Version="0.21.0" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.WindowsRuntime">
+      <HintPath>$(MSBuildFrameworkToolsPath)System.Runtime.WindowsRuntime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(MSBuildProgramFiles32)\Windows Kits\10\UnionMetadata\10.*\Windows.winmd">
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="ScreenshotReader.cs" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />

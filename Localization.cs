@@ -10,6 +10,17 @@ namespace Your_Maid
         // Column order follows AppLanguage, excluding System.
         private static readonly Dictionary<string, string[]> Text = new Dictionary<string, string[]>
         {
+            { "PasteChat", new[] { "粘贴文字、截图或文件 (Ctrl+V)", "Paste text, screenshots or files (Ctrl+V)", "テキスト、画像、ファイルを貼り付け (Ctrl+V)", "Pegar texto, capturas o archivos (Ctrl+V)", "Coller du texte, une capture ou des fichiers (Ctrl+V)" } },
+            { "PasteUnavailable", new[] { "无法读取剪贴板，请重新复制文字、截图或文件后重试。", "Clipboard unavailable. Copy text, a screenshot or files and retry.", "クリップボードを読み取れません。再度コピーしてください。", "No se puede leer el portapapeles. Vuelve a copiar el contenido.", "Presse-papiers inaccessible. Copiez à nouveau le contenu." } },
+            { "PasteLimit", new[] { "粘贴后将超过 3000 字符，请分段粘贴或添加文本文件。", "Over 3,000 characters. Paste less or attach a text file.", "3000文字を超えます。分割するかテキストファイルを添付してください。", "Supera los 3000 caracteres. Pega menos texto o adjunta un archivo.", "Limite de 3 000 caractères dépassée. Collez moins de texte ou joignez un fichier." } },
+            { "OfficeAutomation", new[] { "办公自动化", "Office Automation", "業務自動化", "Automatización", "Automatisation" } },
+            { "ImageSize", new[] { "图片过大，请裁剪后重试。", "Image too large. Crop it and try again.", "画像が大きすぎます。切り抜いて再試行してください。", "Imagen demasiado grande. Recórtala e inténtalo de nuevo.", "Image trop grande. Recadrez-la et réessayez." } },
+            { "NoOcr", new[] { "请先安装 Windows 文字识别语言包。", "Install a Windows OCR language pack first.", "Windows の OCR 言語パックをインストールしてください。", "Instala un paquete de idioma de OCR de Windows.", "Installez un module linguistique OCR de Windows." } },
+            { "NoImageText", new[] { "未识别到文字，请尝试更清晰的截图。", "No text detected. Try a clearer screenshot.", "文字を検出できません。より鮮明な画像をお試しください。", "No se detectó texto. Prueba con una captura más clara.", "Aucun texte détecté. Essayez une capture plus nette." } },
+            { "ImageHint", new[] { "Ctrl+V 粘贴截图，或拖入图片以在本机识别文字", "Paste a screenshot (Ctrl+V) or drop an image for local OCR", "Ctrl+V でスクリーンショットを貼り付けるか、画像をドロップして端末上で文字を認識", "Pega una captura (Ctrl+V) o arrastra una imagen para reconocer texto localmente", "Collez une capture (Ctrl+V) ou déposez une image pour reconnaître le texte en local" } },
+            { "FoldAutomation", new[] { "收起办公侧栏", "Close automation sidebar", "自動化サイドバーを閉じる", "Cerrar la barra de automatización", "Fermer le volet d’automatisation" } },
+            { "ClientWeeklyReports", new[] { "客户周报", "Weekly client reports", "顧客別週次レポート", "Informes semanales de clientes", "Rapports hebdomadaires clients" } },
+            { "ReportsPreview", new[] { "周报功能尚未开放。后续可在这里导入、审核并导出客户周报。", "Weekly reports are coming soon. You’ll be able to import, review and export them here.", "週次レポート機能は準備中です。今後、ここでレポートの取り込み、確認、書き出しができます。", "Próximamente podrás importar, revisar y exportar informes semanales aquí.", "Vous pourrez bientôt importer, vérifier et exporter vos rapports hebdomadaires ici." } },
             { "SkillRequest", new[] { "请用以下技能处理附件", "Process the attachments using", "添付資料に次のスキルを適用してください", "Procesa los adjuntos con", "Traiter les pièces jointes avec" } },
             { "LocalSkill", new[] { "本地", "Local", "ローカル", "Local", "Local" } },
             { "NoSkills", new[] { "暂无可用技能", "No skills available", "利用できるスキルがありません", "No hay habilidades disponibles", "Aucune compétence disponible" } },

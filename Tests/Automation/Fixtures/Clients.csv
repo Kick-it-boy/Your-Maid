@@ -1,0 +1,7 @@
+client_id,client_name,manager,active
+A,Demo A,Team 1,TRUE
+B,Demo B,Team 2,TRUE
+C,Demo C,Team 1,TRUE
+D,Demo D,Team 2,TRUE
+E,Demo E,Team 1,TRUE
+F,Demo F,Team 2,FALSE

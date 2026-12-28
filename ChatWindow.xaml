@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="{DynamicResource Ui.Title}" Width="960" Height="480" WindowStartupLocation="CenterScreen"
- AllowDrop="True" PreviewDragOver="DragFiles" PreviewDrop="DropFiles"
+ AllowDrop="True" PreviewDragOver="DragFiles" PreviewDrop="DropFiles" PreviewKeyDown="PasteShortcut"
  WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
  FontFamily="Microsoft YaHei UI" FontSize="17" Foreground="#502038">
  <Window.Resources>
@@ -31,15 +31,20 @@
    <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/></Grid.RowDefinitions>
    <Border Background="#BC406F" CornerRadius="15,15,0,0" MouseLeftButtonDown="MoveWindow">
     <Grid>
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+     </Grid.ColumnDefinitions>
      <Button Content="{DynamicResource Ui.Settings}" Background="Transparent" HorizontalAlignment="Left" Click="Settings"/>
-     <TextBlock x:Name="Caption" MaxWidth="420" TextTrimming="CharacterEllipsis" Text="{DynamicResource Ui.Title}" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <TextBlock Grid.Column="1" x:Name="Caption" MaxWidth="420" TextTrimming="CharacterEllipsis" Text="{DynamicResource Ui.Title}" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="AutomationButton" Click="ToggleAutomation" Padding="10,6" FontSize="15"
+              Background="#98234F" VerticalAlignment="Center" Content="{DynamicResource Ui.OfficeAutomation}"/>
       <Button Background="Transparent" Content="─" ToolTip="{DynamicResource Ui.Min}" Click="Minimize"/>
       <Button Background="Transparent" Content="✕" ToolTip="{DynamicResource Ui.Close}" Click="CloseChat"/>
      </StackPanel>
     </Grid>
    </Border>
-   <Grid Grid.Row="1">
+   <Grid Grid.Row="1" x:Name="ChatBody">
     <Grid.ColumnDefinitions><ColumnDefinition Width="28*"/><ColumnDefinition Width="72*"/></Grid.ColumnDefinitions>
     <Border Background="#FFE1EC" CornerRadius="0,0,0,15" Padding="14">
      <DockPanel>
@@ -166,16 +171,24 @@
      </Grid>
      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
       <Button x:Name="Send" DockPanel.Dock="Right" Content="{DynamicResource Ui.Send}" MinWidth="96" Margin="10,0,0,0" Click="SendMessage" IsDefault="True"/>
-      <Border Background="White" BorderBrush="#DE94B1" BorderThickness="1" CornerRadius="11" Padding="12,8">
+      <Border Background="White" BorderBrush="#DE94B1" BorderThickness="1" CornerRadius="11">
+       <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="PasteButton" Click="PasteClick" Content="&#xE77F;"
+                FontFamily="Segoe MDL2 Assets" FontSize="17" Padding="10,6" Background="Transparent"
+                Foreground="#98234F" ToolTip="{DynamicResource Ui.PasteChat}" AutomationProperties.Name="{DynamicResource Ui.PasteChat}"/>
        <Grid>
-        <TextBox x:Name="Input" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="3000"/>
-        <TextBlock x:Name="Hint" TextWrapping="Wrap" FontSize="16" Foreground="#876B77" Text="{DynamicResource Ui.Hint}" VerticalAlignment="Center" IsHitTestVisible="False">
+        <TextBox x:Name="Input" BorderThickness="0" Background="Transparent" Padding="12,8,0,8"
+                 VerticalContentAlignment="Center" MaxLength="3000" TextWrapping="Wrap" MaxHeight="108"
+                 VerticalScrollBarVisibility="Auto" ToolTip="{DynamicResource Ui.ImageHint}"
+                 CommandManager.PreviewCanExecute="CanPasteCommand" CommandManager.PreviewExecuted="PasteCommand"/>
+        <TextBlock x:Name="Hint" Margin="12,8,0,8" TextWrapping="Wrap" FontSize="16" Foreground="#876B77" Text="{DynamicResource Ui.Hint}" VerticalAlignment="Center" IsHitTestVisible="False">
          <TextBlock.Style><Style TargetType="TextBlock">
           <Setter Property="Visibility" Value="Collapsed"/>
           <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Input}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
          </Style></TextBlock.Style>
         </TextBlock>
        </Grid>
+       </DockPanel>
       </Border>
      </DockPanel>
      <StackPanel DockPanel.Dock="Bottom">
@@ -193,6 +206,30 @@
       <StackPanel x:Name="Messages"/>
      </StackPanel></ScrollViewer>
     </DockPanel>
+   </Grid>
+   <Grid Grid.Row="1" x:Name="AutomationPanel" Visibility="Collapsed">
+    <Border Background="#20502038" CornerRadius="0,0,15,15" MouseLeftButtonDown="DismissAutomation"/>
+    <Border HorizontalAlignment="Right" MaxWidth="380" Background="#FFF8FA"
+            BorderBrush="#E6B6C8" BorderThickness="1,0,0,0" CornerRadius="0,0,15,0" Padding="18">
+     <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+       <Button x:Name="FoldAutomation" DockPanel.Dock="Right" Content="✕" Padding="10,5"
+               Background="Transparent" Foreground="#98234F" Click="ToggleAutomation"
+               AutomationProperties.Name="{DynamicResource Ui.FoldAutomation}" ToolTip="{DynamicResource Ui.FoldAutomation}"/>
+       <TextBlock Text="{DynamicResource Ui.OfficeAutomation}" FontWeight="Bold" FontSize="21"
+                  TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <Border Background="White" CornerRadius="12" BorderThickness="1" BorderBrush="#F0CDDA" Padding="16">
+        <StackPanel>
+         <TextBlock Text="{DynamicResource Ui.ClientWeeklyReports}" Foreground="#98234F"
+                    FontWeight="Bold" TextWrapping="Wrap"/>
+         <TextBlock Text="{DynamicResource Ui.ReportsPreview}" Margin="0,9,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+      </ScrollViewer>
+     </DockPanel>
+    </Border>
    </Grid>
   </Grid>
  </Border>

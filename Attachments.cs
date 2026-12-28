@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using Microsoft.Win32;
 
@@ -25,7 +27,7 @@ namespace Your_Maid
             var dialog = new OpenFileDialog
             {
                 Title = L10n.Get("Add"), Multiselect = true,
-                Filter = L10n.Get("Supported") + "|*.docx;*.doc;*.xlsx;*.xls;*.xlsm;*.xlsb;*.pdf;*.txt;*.csv;*.tsv;*.md|" + L10n.Get("All") + "|*.*"
+                Filter = L10n.Get("Supported") + "|*.docx;*.doc;*.xlsx;*.xls;*.xlsm;*.xlsb;*.pdf;*.txt;*.csv;*.tsv;*.md;*.png;*.jpg;*.jpeg;*.bmp|" + L10n.Get("All") + "|*.*"
             };
             var folder = historyStore?.ActiveProject.Folder;
             if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
@@ -36,18 +38,106 @@ namespace Your_Maid
             if (dialog.ShowDialog(this) == true) _ = ImportAsync(dialog.FileNames);
         }
 
+        private void PasteShortcut(object sender, KeyEventArgs e)
+        {
+            if (!Input.IsEnabled || Input.IsReadOnly || SearchBox.IsKeyboardFocusWithin) return;
+            if ((e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control) ||
+                (e.Key == Key.Insert && Keyboard.Modifiers == ModifierKeys.Shift))
+            {
+                e.Handled = true;
+                PasteChat();
+            }
+        }
+
+        private void PasteClick(object sender, RoutedEventArgs e) => PasteChat();
+
+        private void CanPasteCommand(object sender, CanExecuteRoutedEventArgs e)
+        {
+            if (e.Command != ApplicationCommands.Paste) return;
+            // TextBox normally disables Paste when the clipboard contains only an image.
+            e.CanExecute = Input.IsEnabled && !Input.IsReadOnly;
+            e.Handled = true;
+        }
+
+        private void PasteCommand(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (e.Command != ApplicationCommands.Paste) return;
+            e.Handled = true;
+            PasteChat();
+        }
+
+        // Keep clipboard access replaceable for isolated WPF command tests.
+        internal Func<IDataObject> ReadClipboard = Clipboard.GetDataObject;
+
+        private void PasteChat()
+        {
+            if (!Input.IsEnabled || Input.IsReadOnly) { Status(L10n.Get("Busy")); return; }
+            Input.Focus();
+            try
+            {
+                var data = ReadClipboard();
+                if (data != null && AcceptAttachment(data)) return;
+                var text = data?.GetData(DataFormats.UnicodeText) as string ?? data?.GetData(DataFormats.Text) as string;
+                if (string.IsNullOrEmpty(text)) { Status(L10n.Get("PasteUnavailable")); return; }
+                text = text.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", Environment.NewLine);
+                if (text.Length > Input.MaxLength - Input.Text.Length + Input.SelectionLength)
+                {
+                    Status(L10n.Get("PasteLimit"));
+                    return;
+                }
+                int start = Input.SelectionStart;
+                Input.SelectedText = text;
+                Input.Select(start + text.Length, 0);
+                Status("");
+            }
+            catch (System.Runtime.InteropServices.ExternalException) { Status(L10n.Get("PasteUnavailable")); }
+        }
+
+        private static bool HasAttachment(IDataObject data) =>
+            data.GetDataPresent(DataFormats.FileDrop, false) ||
+            ((data.GetDataPresent(DataFormats.Bitmap) || data.GetDataPresent("PNG") || data.GetDataPresent("image/png")) &&
+             (!data.GetDataPresent(DataFormats.UnicodeText) || string.IsNullOrEmpty(data.GetData(DataFormats.UnicodeText) as string)));
+
+        private bool AcceptAttachment(IDataObject data)
+        {
+            try
+            {
+                if (!HasAttachment(data)) return false;
+                if (importing || generation != null) { Status(L10n.Get("Busy")); return true; }
+                if (files.Count >= 5) { Status(L10n.Get("Limit")); return true; }
+                if (data.GetData(DataFormats.FileDrop, false) is string[] paths)
+                {
+                    _ = ImportAsync(paths);
+                    return true;
+                }
+                BitmapSource image;
+                if (data.GetData(DataFormats.Bitmap) is BitmapSource source)
+                {
+                    ScreenshotReader.CheckSize(source);
+                    image = new WriteableBitmap(source);
+                    image.Freeze();
+                }
+                else if ((data.GetData("PNG") ?? data.GetData("image/png")) is Stream stream)
+                    image = ScreenshotReader.Decode(stream);
+                else { Status(L10n.Get("ReadError")); return true; }
+                _ = ImportAsync(new[] { "Screenshot-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".png" }, image);
+            }
+            catch (InvalidDataException ex) { Status(ex.Message == L10n.Get("Size") || ex.Message == L10n.Get("ImageSize")
+                ? ex.Message : L10n.Get("ReadError")); }
+            catch (Exception) { Status(L10n.Get("ReadError")); }
+            return true;
+        }
+
         private void DragFiles(object sender, DragEventArgs e)
         {
-            if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+            if (!HasAttachment(e.Data)) return;
             e.Handled = true;
-            e.Effects = importing || generation != null ? DragDropEffects.None : DragDropEffects.Copy;
+            e.Effects = !ChatBody.IsEnabled || importing || generation != null ? DragDropEffects.None : DragDropEffects.Copy;
         }
 
         private void DropFiles(object sender, DragEventArgs e)
         {
-            if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
-            e.Handled = true;
-            if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) _ = ImportAsync(paths);
+            if (ChatBody.IsEnabled) e.Handled = AcceptAttachment(e.Data);
         }
 
         private void Status(string message)
@@ -56,7 +146,7 @@ namespace Your_Maid
             FileStatus.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private async Task ImportAsync(string[] paths)
+        private async Task ImportAsync(string[] paths, BitmapSource image = null)
         {
             if (importing || generation != null) return;
             importing = true;
@@ -74,8 +164,10 @@ namespace Your_Maid
                     try
                     {
                         var index = projectIndex;
-                        var content = await Task.Run(() => index == null ? DocumentReader.Read(path, reading.Token)
-                            : index.Read(path, reading.Token), reading.Token);
+                        var content = ScreenshotReader.Supports(path)
+                            ? await Task.Run(() => ScreenshotReader.ReadAsync(path, image, reading.Token), reading.Token)
+                            : await Task.Run(() => index == null ? DocumentReader.Read(path, reading.Token)
+                                : index.Read(path, reading.Token), reading.Token);
                         if (reading.IsCancellationRequested) return;
                         files.Add(path, content);
                         previous = "";
@@ -109,7 +201,7 @@ namespace Your_Maid
         private void AddChip(string path, int length)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
-            row.Children.Add(new TextBlock { Text = Path.GetFileName(path), MaxWidth = 198, FontSize = 15,
+            row.Children.Add(new TextBlock { Text = (ScreenshotReader.Supports(path) ? "OCR · " : "") + Path.GetFileName(path), MaxWidth = 198, FontSize = 15,
                 TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
             var remove = new Button { Content = "×", ToolTip = L10n.Get("Remove"), Padding = new Thickness(10, 2, 10, 2),
                 Background = Brushes.Transparent, Foreground = Brushes.Maroon };
@@ -117,6 +209,9 @@ namespace Your_Maid
             var chip = new Border { Child = row, Background = Brushes.White, CornerRadius = new CornerRadius(9),
                 Margin = new Thickness(0, 4, 8, 0), Padding = new Thickness(10, 3, 0, 3),
                 ToolTip = path + "\n" + string.Format(L10n.Get("Chars"), length) };
+            if (ScreenshotReader.Supports(path))
+                chip.ToolTip = new TextBlock { Text = length > 600 ? files[path].Substring(0, 600) + "…" : files[path],
+                    TextWrapping = TextWrapping.Wrap, MaxWidth = 420, MaxHeight = 300 };
             remove.Click += (s, e) =>
             {
                 files.Remove(path);

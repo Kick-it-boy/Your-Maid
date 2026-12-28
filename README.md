@@ -1,6 +1,6 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.3.6 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.4.0 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.0-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
@@ -8,10 +8,12 @@
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
 
-### v0.3.6 更新内容
+### v0.4.0 更新内容
 
-- **签名密钥过渡**　主程序、独立更新器和官方技能库现可验证新旧两代签名。安装后自动使用新通道，无需导入证书、更改设置或重新下载模型。
-- **旧版仍可升级**　0.3.4 和 0.3.5 保留原更新入口。请在「设置 → 常规 → 检查更新」中选择「立即更新」并等待应用重启。标准安装从 0.3.5 升级约需 2.34 MB，从 0.3.4 升级约需 2.51 MB。
+- 在聊天框按 Ctrl+V、Shift+Insert 或点击粘贴按钮，粘贴多行文字、截图或文件。支持拖入 PNG、JPEG、BMP。
+- Windows OCR 在本机提取图片文字。请先安装相应的 Windows 文字识别语言包，悬停附件可预览识别结果。请核对数字。暂不支持直接理解图表或照片。
+- 办公自动化右侧栏仅供预览。客户周报导入、n8n 同步、审核和导出尚未开放。
+- 0.3.6 可在设置中检查更新。0.3.4 和 0.3.5 请先升级至 0.3.6，重启后再次检查。
 - **离线安装**　使用 0.3.3 或更早版本、无法联网或不能正常更新时，退出应用并将完整安装包安装到原目录。
 
 ### 联网搜索
@@ -45,13 +47,13 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.3.6）
+### 下载安装（v0.4.0）
 
-**[下载 Your-Maid v0.3.6 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.6)
+**[下载 Your-Maid v0.4.0 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.0-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.0)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `44b19f8e3c12a4a44c3c7a457c33a3a05e2626c0e03e5b4ded24d72285a320d6`。
+安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `928fe8b6bb202978fdea33859dc4c8e7e293a0e1694fade82ce1bf0436736738`。
 
 ### 开始使用
 
@@ -72,7 +74,7 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 ### 构建离线安装包
 
-安装 Visual Studio C++ x64 构建工具、VC143 CRT 和 Inno Setup 7。在仓库根目录运行以下 PowerShell 命令，将编译器路径替换为实际路径。
+安装 Visual Studio C++ x64 构建工具、VC143 CRT、Windows 10/11 SDK 和 Inno Setup 7。在仓库根目录运行以下 PowerShell 命令，将编译器路径替换为实际路径。
 
 ```powershell
 .\Installer\Build.ps1 -Compiler "C:\Program Files\Inno Setup 7\ISCC.exe"
@@ -86,10 +88,12 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
-### What’s new in v0.3.6
+### What’s new in v0.4.0
 
-- **Signing key transition.** The app, standalone updater and official skill catalog accept both generations of signatures. Once installed, the app switches to the new feeds automatically. No certificate import, settings change or model download is required.
-- **Upgrading from v0.3.4 or v0.3.5.** The original feed remains available. Open **Settings → General → Check for updates**, select **Update now** and wait for the app to restart. Standard installations download about 2.34 MB from v0.3.5 or 2.51 MB from v0.3.4.
+- Paste multiline text, screenshots and files with Ctrl+V, Shift+Insert or the paste button. Drag and drop PNG, JPEG and BMP files.
+- Windows OCR extracts text locally. Install the appropriate Windows OCR language pack and hover over an attachment to check the text. Verify numbers before use. The model receives text only.
+- The automation sidebar is a preview. Weekly report import, n8n sync, review and export are not yet available.
+- Check for updates from 0.3.6. From 0.3.4 or 0.3.5, first update to 0.3.6, restart and check again.
 - **Offline installation.** For v0.3.3 or earlier, offline PCs or failed updates, close the app and run the full installer in the existing installation folder.
 
 ### Web search
@@ -123,9 +127,9 @@ Open **Settings → General → Desktop pet size** and choose Small (default, 96
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.3.6)
+### Download and install (v0.4.0)
 
-**[Download the v0.3.6 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.3.6-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.3.6)
+**[Download the v0.4.0 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.0-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.0)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
@@ -133,7 +137,7 @@ Open **Settings → App language** to change the interface and default reply lan
 
 The Windows installer is not code-signed. Verify the installer’s SHA-256 before running it.
 
-`44b19f8e3c12a4a44c3c7a457c33a3a05e2626c0e03e5b4ded24d72285a320d6`
+`928fe8b6bb202978fdea33859dc4c8e7e293a0e1694fade82ce1bf0436736738`
 
 ### Getting started
 
@@ -154,7 +158,7 @@ Model SHA-256: `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
 
 ### Build the offline installer
 
-Install the Visual Studio C++ x64 build tools, VC143 CRT, and Inno Setup 7. Run this PowerShell command from the repository root, adjusting the compiler path to match your installation.
+Install the Visual Studio C++ x64 build tools, VC143 CRT, Windows 10/11 SDK, and Inno Setup 7. Run this PowerShell command from the repository root, adjusting the compiler path to match your installation.
 
 ```powershell
 .\Installer\Build.ps1 -Compiler "C:\Program Files\Inno Setup 7\ISCC.exe"
