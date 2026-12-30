@@ -6,7 +6,7 @@
 
 练习包共 9 个文件，包括 Clients.csv、Performance.csv、measurements.csv、03、04-Mock、04、05 四份独立工作流 JSON、start-local-model.ps1 和 Guide.pdf。文件从程序内嵌资源导出，用户无需源码或 LaTeX。包内不含个人配置、数据库、凭据、模型权重或推理程序。Google 服务仍需要网络，模拟版也会写入真实测试工作簿。
 
-在解压目录运行 `.\start-local-model.ps1 -CheckOnly` 可检查默认安装文件。自定义安装请追加 `-AppDir "D:\Apps\Your-Maid"` 并替换为实际安装目录。显示 OK 表示两个文件存在，去掉 -CheckOnly 才会启动进程。导出本身不会运行脚本。
+v0.4.2 可在「本地环境」直达工作流、启动模型 API 并复制完整授权值。使用桌面模式请保持程序运行。手动备用方式是在解压目录运行 `.\start-local-model.ps1 -CheckOnly` 检查默认安装文件。自定义安装请追加 `-AppDir "D:\Apps\Your-Maid"` 并替换为实际安装目录。显示 OK 表示两个文件存在，去掉 -CheckOnly 才会启动进程。导出本身不会运行脚本。不要同时使用两种启动方式。
 
 ## 维护
 

@@ -1,7 +1,7 @@
 {
-  "zh": "办公自动化侧栏支持周报导入、编辑、审批与 Word 导出。可选 n8n 只读同步默认关闭。新增五语教程和练习包导出。模拟工作流也会写入 Google Sheets，请使用测试表。",
-  "en": "Import, edit, approve and export weekly reports to Word. Optional read-only n8n sync is off by default. Includes five-language guides and a lab kit. Use a test workbook even in mock mode.",
-  "ja": "週報の取込、編集、承認、Word 出力に対応。n8n 読み取り専用同期は初期状態で無効です。5 言語のガイドと教材を同梱。模擬版でもテスト用シートを使ってください。",
-  "es": "Importa, edita, aprueba y exporta informes semanales a Word. La sincronización de lectura n8n está desactivada por defecto. Guías en cinco idiomas y kit de prácticas. Usa hojas de prueba incluso en modo simulado.",
-  "fr": "Importez, modifiez, approuvez et exportez vos rapports vers Word. La synchronisation n8n en lecture seule est désactivée par défaut. Guides en cinq langues et kit inclus. Utilisez un classeur de test même en simulation."
+  "zh": "办公自动化侧栏新增本地环境管理。可启动已安装的 n8n，直接打开工作流列表。可手动开启本机模型 API，与聊天共享模型，退出小女仆时关闭。五语教程已更新。",
+  "en": "Start installed n8n and open workflows directly from Local services. The optional local API shares the chat model and stops on app exit. Updated guides in five languages.",
+  "ja": "ローカル環境から導入済みの n8n を起動し、フロー一覧を直接開けます。チャットとモデルを共有するローカル API はアプリ終了時に停止します。5 言語のガイドも更新しました。",
+  "es": "Inicia n8n ya instalado y abre los flujos desde Entorno local. La API local opcional comparte el modelo del chat y se detiene al salir. Guías actualizadas en cinco idiomas.",
+  "fr": "Démarrez n8n déjà installé et ouvrez les flux depuis Services locaux. L’API locale facultative partage le modèle du chat et s’arrête à la fermeture. Guides actualisés en cinq langues."
 }

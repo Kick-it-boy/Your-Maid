@@ -96,6 +96,8 @@
     <Compile Include="ReviewSidebar.cs" />
     <Compile Include="ReportSidebar.cs" />
     <Compile Include="WeeklyGuide.cs" />
+    <Compile Include="AutomationEnvironment.cs" />
+    <Compile Include="EnvironmentSidebar.cs" />
     <EmbeddedResource Include="Tests\Automation\Fixtures\Clients.csv;Tests\Automation\Fixtures\Performance.csv;docs\automation\measurements.csv;Workflows\weekly\Your-Maid-Weekly-03.json;Workflows\weekly\Your-Maid-Weekly-04-Mock.json;Workflows\weekly\Your-Maid-Weekly-04.json;Workflows\weekly\Your-Maid-Weekly-05.json;Workflows\weekly\start-local-model.ps1">
       <LogicalName>WeeklyKit.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

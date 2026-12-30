@@ -73,6 +73,7 @@ namespace Your_Maid
 
         private void ShowState(EngineState state)
         {
+            if (EnvironmentView.Visibility == Visibility.Visible) RenderEnvironment();
             var profile = engine.Profile;
             Caption.ToolTip = profile == null ? null : profile.Gpu ? L10n.Get("Gpu")
                 : profile.Compact ? L10n.Get("Low") : L10n.Get("Cpu");
@@ -273,6 +274,7 @@ namespace Your_Maid
                 FinishReply(state, state == "error" ? reply.Text : answer);
                 generation.Dispose();
                 generation = null;
+                if (EnvironmentView.Visibility == Visibility.Visible) RenderEnvironment();
                 UpdateSidebar();
                 if (SearchBox.Text.Length > 0) RefreshChats();
                 Attachments.IsEnabled = true;
@@ -342,6 +344,7 @@ namespace Your_Maid
             AutomationPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
             ChatBody.IsEnabled = !open;
             if (open && reportPage == null && !reportBusy) _ = LoadReports(null);
+            if (open && EnvironmentView.Visibility == Visibility.Visible) CheckLocalServices(null,null);
             (open ? FoldAutomation : AutomationButton).Focus();
         }
 

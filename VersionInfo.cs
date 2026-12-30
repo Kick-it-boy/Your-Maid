@@ -8,6 +8,6 @@ namespace Your_Maid
 {
     internal static class BuildVersion
     {
-        internal const string Number = "0.4.1";
+        internal const string Number = "0.4.2";
     }
 }

@@ -232,7 +232,20 @@
                 Padding="9,5" Margin="0,0,0,3" Background="#FFE1EC" Foreground="#76213F"/>
        </WrapPanel>
       </DockPanel>
-      <Expander DockPanel.Dock="Top" Header="{DynamicResource Ui.RConnection}" Margin="0,0,0,8">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+       <Button x:Name="EnvironmentButton" DockPanel.Dock="Right" VerticalAlignment="Top" Click="ToggleEnvironment"
+               Content="{DynamicResource Ui.REnv}" FontSize="15" Padding="8,2" Background="#FFE1EC" Foreground="#76213F">
+        <Button.Style>
+         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding IsExpanded, ElementName=SyncPanel}" Value="True">
+            <Setter Property="Visibility" Value="Collapsed"/>
+           </DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </Button.Style>
+       </Button>
+       <Expander x:Name="SyncPanel" Header="{DynamicResource Ui.RConnection}">
        <ScrollViewer MaxHeight="235" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="4,4,10,6">
          <StackPanel x:Name="SyncFields">
@@ -255,7 +268,43 @@
          <TextBlock x:Name="SyncLast" TextWrapping="Wrap"/>
         </StackPanel>
        </ScrollViewer>
-      </Expander>
+       </Expander>
+      </DockPanel>
+      <Grid>
+      <ScrollViewer x:Name="EnvironmentView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <StackPanel Margin="0,0,9,0">
+        <StackPanel.Resources>
+         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="Padding" Value="10,6"/>
+          <Setter Property="Margin" Value="0,6,6,0"/>
+          <Setter Property="FontSize" Value="15"/>
+         </Style>
+        </StackPanel.Resources>
+        <Border Background="White" CornerRadius="12" Padding="13">
+         <StackPanel>
+          <TextBlock Text="n8n   ·   localhost:5678" Foreground="#98234F" FontWeight="Bold"/>
+          <TextBlock x:Name="EditorStatus" TextWrapping="Wrap" Margin="0,4,0,2"/>
+          <TextBlock Text="{DynamicResource Ui.REnvHelp}" TextWrapping="Wrap" FontSize="14" Foreground="#765464"/>
+          <WrapPanel>
+           <Button x:Name="LaunchEditor" Click="StartEditor" Content="{DynamicResource Ui.REnvLaunch}"/>
+           <Button x:Name="CheckEnvironment" Click="CheckLocalServices" Content="{DynamicResource Ui.REnvCheck}" Background="#FFE1EC" Foreground="#76213F"/>
+          </WrapPanel>
+         </StackPanel>
+        </Border>
+        <Border Background="White" CornerRadius="12" Padding="13" Margin="0,9,0,0">
+         <StackPanel>
+          <TextBlock Text="Qwen3.5-4B   ·   127.0.0.1:18084" TextWrapping="Wrap" Foreground="#98234F" FontWeight="Bold"/>
+          <TextBlock x:Name="ApiStatus" TextWrapping="Wrap" Margin="0,4,0,2"/>
+          <TextBlock Text="{DynamicResource Ui.REnvApiHelp}" TextWrapping="Wrap" FontSize="14" Foreground="#765464"/>
+          <WrapPanel>
+           <Button x:Name="LaunchApi" Click="ToggleModelApi" Content="{DynamicResource Ui.REnvApiOn}"/>
+           <Button x:Name="CopyApi" Click="CopyAuthorization" Content="{DynamicResource Ui.REnvCopy}" Background="#FFE1EC" Foreground="#76213F"/>
+          </WrapPanel>
+         </StackPanel>
+        </Border>
+        <TextBlock x:Name="EnvironmentNote" TextWrapping="Wrap" Foreground="#85224A" Margin="0,7" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+      </ScrollViewer>
       <DockPanel x:Name="ReportWorkspace">
        <StackPanel DockPanel.Dock="Top">
         <DockPanel>
@@ -335,6 +384,7 @@
         </DockPanel>
        </Grid>
       </DockPanel>
+      </Grid>
      </DockPanel>
     </Border>
    </Grid>

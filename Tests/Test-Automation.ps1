@@ -119,10 +119,37 @@ try {
     $guideLabels=@()
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $kitLabels=@()
+    $envLabels=@()
+    $envType=$asm.GetType('Your_Maid.AutomationEnvironment')
+    $keyFile="$root\protected.dat"
+    $key=$envType.GetMethod('LoadOrCreateToken',40).Invoke($null,@($keyFile))
+    if ($key.Length -lt 32 -or $envType.GetMethod('LoadOrCreateToken',40).Invoke($null,@($keyFile)) -cne $key -or
+        [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($keyFile)).Contains($key)) {throw 'Protected model token'}
+    $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+    try {
+        $listener.Start()
+        if (!$envType.GetMethod('PortInUse',40).Invoke($null,@($listener.LocalEndpoint.Port))) {throw 'Port collision'}
+    } finally {$listener.Stop()}
     $kitMethod=$chat.GetMethod('WriteWeeklyKit',40)
     foreach ($lang in 1..5) {
         $prefs.GetProperty('Language',40).SetValue($null,[Enum]::ToObject($asm.GetType('Your_Maid.AppLanguage'),$lang))
         $chat.GetMethod('ApplyPreferences',36).Invoke($window,$null)
+        $envLabel=$window.FindName('EnvironmentButton').Content
+        if (!$envLabel -or $envLabels -contains $envLabel) {throw 'Local environment localization'}
+        $envLabels+=$envLabel
+        $window.FindName('EnvironmentView').Visibility='Visible'
+        $window.FindName('ReportWorkspace').Visibility='Collapsed'
+        $chat.GetMethod('RenderEnvironment',36).Invoke($window,$null)
+        $window.Content.Measure([Windows.Size]::new(740,460))
+        $window.Content.Arrange([Windows.Rect]::new(0,0,740,460))
+        $window.Content.UpdateLayout()
+        foreach ($control in 'LaunchEditor','LaunchApi','CopyApi','CheckEnvironment') {
+            $btn=$window.FindName($control)
+            if (!$btn.Content -or $btn.ActualWidth -gt $window.FindName('EnvironmentView').ActualWidth) {throw "Environment layout $control"}
+        }
+        if ($window.FindName('CopyApi').IsEnabled) {throw 'Inactive API key'}
+        $window.FindName('EnvironmentView').Visibility='Collapsed'
+        $window.FindName('ReportWorkspace').Visibility='Visible'
         $label=$window.FindName('WeeklyGuideButton').Content
         if (!$label -or $guideLabels -contains $label) {throw 'Guide button localization'}
         $guideLabels+=$label
@@ -166,6 +193,7 @@ try {
         if (!$window.FindName('ReportTotals').Text) {throw 'Translation'}
     }
     'PASS five guide labels, explicit and system languages, embedded PDF integrity'
+    'PASS local environment labels and layout, API token persistence and port collision'
     try { $kitMethod.Invoke($null,@($archive,$choice,$culture)); throw 'Overwrote kit' }
     catch { if ($_.Exception.GetBaseException() -isnot [IO.IOException]) {throw} }
     $launcher="$unpacked\start-local-model.ps1"

@@ -1,5 +1,18 @@
 # Office Automation 进度
 
+## v0.4.2 本地开发 · 环境管理
+
+聊天 → 办公自动化 → 本地环境。若已展开只读同步，先收起它。打开管理页只检测本机，不自动安装或启动服务。第一次使用仍需按教程安装 Node.js 和 n8n。已运行的本机 n8n 可直接复用。
+
+- 运行环境检测、启动和界面见 AutomationEnvironment.cs、EnvironmentSidebar.cs、ChatWindow.xaml、ChatWindow.xaml.cs、ReportStrings.cs。使用用户主目录下的 n8n-weekly-lab，启动进程仅绑定 127.0.0.1:5678，直达 /home/workflows，保留 n8n 自身登录与首次账号设置。退出小女仆不停止 n8n。
+- InferenceEngine.cs 复用一个推理进程。开启 API 时替换临时聊天服务，监听 127.0.0.1:18084，别名 your-maid-weekly，保持加载。聊天和工作流请求共享单槽，可能排队。手动关闭、内存压力、进程异常或退出应用会停止该服务。下一次聊天仍可启动普通临时服务。
+- 使用 Windows 当前用户 DPAPI 保存随机密钥，文件为聊天数据库旁的 .model-api.dat 后缀文件。仅在用户点击时复制完整 Bearer 值。粘贴到工作流 04 的 Draft Provider → Header Auth，名称 Authorization。不要粘贴到 05 查询密钥设置。清理剪贴板和历史记录。若需轮换，退出应用，移除该密钥文件，重新启动 API 并更新 n8n 对应凭据。脚本和侧栏二选一。
+- 更新 VersionInfo.cs、Your-Maid.csproj、五语教程源文件与 PDF。未制作安装包或更新发布通道。
+
+复验入口为 Tests/Test-WeeklyAcceptance.ps1。可选真实测试需使用 Windows PowerShell 运行 Tests/Test-LocalEditor.ps1（独立测试目录和端口）以及 Tests/Run-Probes.ps1 -EnvironmentOnly（真实模型、临时密钥、18084 需空闲）。不使用 Google 账号。
+
+人工验收时从本地 Release 打开侧栏，检查已运行的 n8n 不重复拉起。确认默认浏览器登录后进入工作流列表。在模型 API 开启后配置 04 的 Header Auth，执行真实工作流，再关闭 API 检查聊天。首次设置、浏览器会话及真实工作簿需另行验证。
+
 ## 免源码练习包
 
 办公自动化侧栏新增「导出练习包」，通过 ZIP 提供 [五语教程和配套文件](manual/README.md)。修改 ChatWindow.xaml、WeeklyGuide.cs、ReportStrings.cs、Your-Maid.csproj、Workflows/weekly/start-local-model.ps1、Tests/Test-Automation.ps1、教程共享源文件、五份 PDF 和说明。Release 构建与桌面回归通过，五个导出包的 45 个文件均与原件一致，覆盖同名保护及模拟安装目录检测。Node 测试 44 项通过。未启动真实推理或连接 Google。

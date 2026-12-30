@@ -4,6 +4,28 @@
     {
         private static void AddReportStrings()
         {
+            Text.Add("REnv", new[] { "本地环境", "Local services", "ローカル環境", "Entorno local", "Services locaux" });
+            Text.Add("REnvBack", new[] { "返回周报", "Back to reports", "週報に戻る", "Volver a informes", "Retour aux rapports" });
+            Text.Add("REnvLaunch", new[] { "启动 n8n 并打开工作流", "Start n8n and open workflows", "n8n を起動してフローを開く", "Iniciar n8n y abrir flujos", "Démarrer n8n et ouvrir les flux" });
+            Text.Add("REnvCheck", new[] { "重新检测", "Refresh", "再確認", "Actualizar", "Actualiser" });
+            Text.Add("REnvOpen", new[] { "打开工作流", "Open workflows", "フローを開く", "Abrir flujos", "Ouvrir les flux" });
+            Text.Add("REnvApiOn", new[] { "启动模型 API", "Start model API", "モデル API 起動", "Iniciar API local", "Démarrer l’API" });
+            Text.Add("REnvApiOff", new[] { "关闭模型 API", "Stop model API", "モデル API 停止", "Detener API local", "Arrêter l’API" });
+            Text.Add("REnvCopy", new[] { "复制授权值", "Copy auth value", "認証値をコピー", "Copiar autorización", "Copier l’autorisation" });
+            Text.Add("REnvFound", new[] { "已安装", "Installed", "導入済み", "Instalado", "Installé" });
+            Text.Add("REnvAbsent", new[] { "未检测到", "Not found", "未検出", "No detectado", "Non détecté" });
+            Text.Add("REnvOff", new[] { "未启动", "Stopped", "停止中", "Detenido", "Arrêté" });
+            Text.Add("REnvRunning", new[] { "运行中", "Running", "稼働中", "En ejecución", "En cours" });
+            Text.Add("REnvChecking", new[] { "检测或启动中…", "Checking or starting…", "確認・起動中…", "Comprobando o iniciando…", "Vérification ou démarrage…" });
+            Text.Add("REnvPort", new[] { "端口已占用，请检查现有服务", "Port in use. Check the existing service.", "ポート使用中。既存のサービスを確認してください。", "Puerto ocupado. Revisa el servicio existente.", "Port occupé. Vérifiez le service existant." });
+            Text.Add("REnvMissing", new[] { "未找到 Node.js 或练习目录里的 n8n，请按教程安装后重启小女仆。", "Install Node.js and n8n as in the guide, then restart Your-Maid.", "ガイドに従い Node.js と n8n を導入し、アプリを再起動してください。", "Instala Node.js y n8n según la guía y reinicia Your-Maid.", "Installez Node.js et n8n selon le guide puis relancez Your-Maid." });
+            Text.Add("REnvTimeout", new[] { "启动超时，请稍后重新检测。", "Startup timed out. Refresh shortly.", "起動待ち時間超過。後で再確認してください。", "Se agotó el tiempo. Actualiza más tarde.", "Délai dépassé. Actualisez dans un instant." });
+            Text.Add("REnvFailed", new[] { "无法启动或打开 n8n，请检查 Node.js 版本和默认浏览器。", "Cannot start or open n8n. Check Node.js and your default browser.", "起動できません。Node.js と既定のブラウザーを確認してください。", "No se pudo abrir n8n. Revisa Node.js y el navegador.", "Ouverture impossible. Vérifiez Node.js et votre navigateur." });
+            Text.Add("REnvModelFailed", new[] { "启动失败，请检查模型文件、端口和可用内存。", "Check model files, port and available memory.", "モデル、ポートと空きメモリを確認してください。", "Comprueba modelo, puerto y memoria disponible.", "Vérifiez les fichiers, le port et la mémoire disponible." });
+            Text.Add("REnvCopied", new[] { "已复制含 Bearer 的完整授权值。粘贴后请清理剪贴板，不要分享。", "Bearer value copied. Clear the clipboard after pasting and keep it private.", "Bearer を含む値をコピーしました。貼り付け後はクリップボードを消去し、共有しないでください。", "Valor Bearer copiado. Borra el portapapeles después de pegarlo y no lo compartas.", "Valeur Bearer copiée. Effacez le presse-papiers après collage et gardez la clé privée." });
+            Text.Add("REnvCopyFailed", new[] { "剪贴板不可用，请重试。", "Clipboard unavailable. Try again.", "コピーできません。再試行してください。", "Portapapeles no disponible. Reintenta.", "Presse-papiers indisponible. Réessayez." });
+            Text.Add("REnvHelp", new[] { "直接进入工作流列表。使用用户目录下的 n8n-weekly-lab，退出小女仆后 n8n 继续运行。", "Open the workflow list directly. Uses n8n-weekly-lab in your home folder. n8n keeps running after you quit.", "ホームの n8n-weekly-lab を使用してフロー一覧へ移動します。アプリ終了後も n8n は動作します。", "Abre los flujos directamente desde n8n-weekly-lab en tu carpeta personal. n8n sigue activo al salir.", "Accès direct aux flux via n8n-weekly-lab dans votre dossier personnel. n8n reste actif après fermeture." });
+            Text.Add("REnvApiHelp", new[] { "仅本机可用，与聊天共享模型。启动后保持加载，退出小女仆时关闭。在 Draft Provider 的 Header Auth 中将名称设为 Authorization，粘贴完整授权值。", "Local only. Shares the chat model and keeps it loaded until stopped or the app exits. In Draft Provider → Header Auth use Authorization and paste the full value.", "本機限定。チャットとモデルを共有し、停止またはアプリ終了まで保持します。Draft Provider の Header Auth で名前を Authorization にし、値全体を貼ります。", "Solo local. Comparte el modelo del chat hasta detenerlo o salir. En Draft Provider → Header Auth usa Authorization y pega el valor completo.", "Accès local. Le modèle du chat reste chargé jusqu’à l’arrêt ou la fermeture. Dans Draft Provider → Header Auth, utilisez Authorization et collez la valeur complète." });
             Text.Add("RKit", new[] { "导出练习包", "Export lab kit", "教材を出力", "Exportar kit", "Exporter le kit" });
             Text.Add("RKitSaved", new[] { "练习包已保存。请先解压 ZIP，再打开 Guide.pdf。", "Kit saved. Extract the ZIP and open Guide.pdf.", "教材を保存しました。ZIP を展開し Guide.pdf を開いてください。", "Kit guardado. Extrae el ZIP y abre Guide.pdf.", "Kit enregistré. Décompressez le ZIP et ouvrez Guide.pdf." });
             Text.Add("RGuide", new[] { "教程 PDF", "PDF guide", "PDF ガイド", "Guía PDF", "Guide PDF" });

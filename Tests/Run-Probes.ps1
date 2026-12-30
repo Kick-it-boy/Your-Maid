@@ -1,5 +1,5 @@
 # Windows PowerShell, after building Release. Optional real, offline model inference.
-param([switch]$Cpu,[switch]$LiveSearch,[switch]$WebStress)
+param([switch]$Cpu,[switch]$LiveSearch,[switch]$WebStress,[switch]$EnvironmentOnly)
 $ErrorActionPreference='Stop'
 $fx="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 Push-Location "$PSScriptRoot\..\bin\Release"
@@ -7,6 +7,7 @@ try {
     $probes=@('LayoutProbe','PetSizeProbe','WebChatProbe')
     if ($Cpu) { $probes+='CpuProbe' }
     if ($WebStress) { $probes=@('WebChatProbe') }
+    if ($EnvironmentOnly) { $probes=@('EnvironmentProbe') }
     foreach ($probe in $probes) {
         $exe=Join-Path $PWD ("{0}-{1}.exe" -f $probe,[guid]::NewGuid())
         try {

@@ -28,16 +28,54 @@ namespace Your_Maid
         private Process process;
         private SafeFileHandle job;
         private HttpClient client;
+        private string apiToken;
+        internal bool ApiEnabled => apiToken != null;
+        internal bool ApiReady => ApiEnabled && process != null && !process.HasExited &&
+            (State == EngineState.Ready || State == EngineState.Generating);
+        internal string ApiAuthorization => ApiReady ? "Bearer " + apiToken : null;
         public EngineState State { get; private set; }
         public event Action<EngineState> Changed;
 
         internal InferenceEngine()
         {
-            idle.Tick += (s, e) => Stop();
+            idle.Tick += (s, e) => { if (!ApiEnabled) Stop(); };
             pressure.Tick += (s, e) =>
             {
                 if (State == EngineState.Ready && InferenceProfile.UnderPressure()) Stop();
             };
+        }
+
+        // One llama process and one inference slot for desktop and workflow clients.
+        internal async Task EnableApiAsync(string token, CancellationToken cancellation)
+        {
+            if (string.IsNullOrWhiteSpace(token) || token.Length < 32) throw new ArgumentException();
+            using (var request = CancellationTokenSource.CreateLinkedTokenSource(cancellation,lifetime.Token))
+            {
+                if (!slot.Wait(0)) throw new InvalidOperationException();
+                try
+                {
+                    request.Token.ThrowIfCancellationRequested();
+                    if (ApiReady) return;
+                    if (AutomationEnvironment.PortInUse(AutomationEnvironment.ApiPort)) throw new SocketException(10048);
+                    Stop();
+                    apiToken = token;
+                    try
+                    {
+                        await StartAsync(request.Token,Preferences.Mode);
+                        SetState(EngineState.Ready);
+                        pressure.Start();
+                    }
+                    catch { Stop(true); throw; }
+                }
+                finally { slot.Release(); }
+            }
+        }
+
+        internal void DisableApi()
+        {
+            if (!slot.Wait(0)) throw new InvalidOperationException();
+            try { if (ApiEnabled) Stop(); }
+            finally { slot.Release(); }
         }
 
         private void SetState(EngineState value)
@@ -48,7 +86,7 @@ namespace Your_Maid
 
         private async Task StartAsync(CancellationToken token, Performance mode)
         {
-            if (process != null && !process.HasExited && Profile.Mode == mode) return;
+            if (process != null && !process.HasExited && (ApiEnabled || Profile.Mode == mode)) return;
             ReleaseServer();
             string root = AppDomain.CurrentDomain.BaseDirectory;
             const string model = @"Models\Qwen3.5-4B-Q4_K_M.gguf";
@@ -81,16 +119,19 @@ namespace Your_Maid
         {
             Profile = profile;
             SetState(EngineState.Loading);
-            var listener = new TcpListener(IPAddress.Loopback, 0);
+            var listener = new TcpListener(IPAddress.Loopback, ApiEnabled ? AutomationEnvironment.ApiPort : 0);
+            listener.ExclusiveAddressUse = true;
             int port;
             try { listener.Start(); port = ((IPEndPoint)listener.LocalEndpoint).Port; }
             finally { listener.Stop(); }
-            var key = Guid.NewGuid().ToString("N");
+            var key = apiToken ?? Guid.NewGuid().ToString("N");
             var info = new ProcessStartInfo(exe,
-                $"-m \"{path}\" --host 127.0.0.1 --port {port} {profile.Arguments} -np 1 --jinja --no-webui --reasoning off --api-key {key}")
+                $"-m \"{path}\" --host 127.0.0.1 --port {port} {profile.Arguments} -np 1 --jinja --no-webui --reasoning off" +
+                (ApiEnabled ? " --alias your-maid-weekly" : ""))
             {
                 WorkingDirectory = Path.GetDirectoryName(exe), CreateNoWindow = true, UseShellExecute = false
             };
+            info.EnvironmentVariables["LLAMA_API_KEY"] = key;
             process = Process.Start(info);
             job = EngineJob.Attach(process);
             var current = process;
@@ -234,7 +275,7 @@ namespace Your_Maid
                 if (process != null)
                 {
                     SetState(EngineState.Ready);
-                    idle.Start();
+                    if (!ApiEnabled) idle.Start();
                     pressure.Start();
                 }
                 slot.Release();
@@ -243,6 +284,7 @@ namespace Your_Maid
 
         private void Stop(bool failed = false)
         {
+            apiToken = null;
             idle.Stop();
             pressure.Stop();
             if (process != null) SetState(EngineState.Unloading);
