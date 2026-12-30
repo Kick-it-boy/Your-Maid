@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "observations",
+    "suggested_action"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?!.*[\\p{N}%\\u0000-\\u001F\\u007F-\\u009F])(?=.*[A-Za-z]).+$"
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240,
+        "pattern": "^(?!.*[\\p{N}%\\u0000-\\u001F\\u007F-\\u009F])(?=.*[A-Za-z]).+$"
+      }
+    },
+    "suggested_action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?!.*[\\p{N}%\\u0000-\\u001F\\u007F-\\u009F])(?=.*[A-Za-z]).+$"
+    }
+  }
+}

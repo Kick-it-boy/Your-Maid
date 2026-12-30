@@ -1,0 +1,5 @@
+scenario,environment,provider,week_start,active_clients,ready,data_error,draft_error,report_rows_added,report_rows_reused,desktop_duplicates_skipped,provider_attempts,real_model_calls,generation_seconds,human_review_seconds,evidence,notes
+fresh,,,,,,,,,,,,,,,,
+unchanged_replay,,,,,,,,,,,,,,,,
+fault_injection,,,,,,,,,,,,,,,,
+manual_baseline,,,,,,,,,,,,,,,,

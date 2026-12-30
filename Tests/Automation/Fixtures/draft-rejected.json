@@ -1,0 +1,60 @@
+[
+  {
+    "case": "missing action",
+    "draft": {
+      "summary": "Lead volume declined compared with the prior week.",
+      "observations": [
+        "The decline warrants a review of lead quality."
+      ]
+    }
+  },
+  {
+    "case": "extra field",
+    "draft": {
+      "summary": "Lead volume declined compared with the prior week.",
+      "observations": [
+        "The decline warrants a review of lead quality."
+      ],
+      "suggested_action": "Check the lead sources before changing the campaign.",
+      "approved": true
+    }
+  },
+  {
+    "case": "invented metric",
+    "draft": {
+      "summary": "Leads fell by 50%.",
+      "observations": [
+        "The decline warrants a review of lead quality."
+      ],
+      "suggested_action": "Check the lead sources before changing the campaign."
+    }
+  },
+  {
+    "case": "unverified cause",
+    "draft": {
+      "summary": "Lead volume declined compared with the prior week.",
+      "observations": [
+        "This happened because the budget was cut."
+      ],
+      "suggested_action": "Check the lead sources before changing the campaign."
+    }
+  },
+  {
+    "case": "promise",
+    "draft": {
+      "summary": "Lead volume declined compared with the prior week.",
+      "observations": [
+        "The decline warrants a review of lead quality."
+      ],
+      "suggested_action": "We guarantee a recovery."
+    }
+  },
+  {
+    "case": "empty observations",
+    "draft": {
+      "summary": "Lead volume declined compared with the prior week.",
+      "observations": [],
+      "suggested_action": "Check the lead sources before changing the campaign."
+    }
+  }
+]

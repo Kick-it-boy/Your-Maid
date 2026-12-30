@@ -1,0 +1,204 @@
+{
+  "name": "Your-Maid | Weekly Lab 03 | Sheets to KPI",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Toronto",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "nodes": [
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0511",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        20,
+        300
+      ],
+      "parameters": {},
+      "notes": "Manual only. No writes."
+    },
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0512",
+      "name": "Report Week",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Set fixedWeek to '' to use the last completed week in Toronto.\nconst fixedWeek = '2026-12-21';\nfunction previousTorontoMonday(now) {\n    const parts = new Intl.DateTimeFormat('en-CA', {\n        timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'\n    }).formatToParts(now);\n    const local = Object.fromEntries(parts.map(p => [p.type, p.value]));\n    const day = new Date(local.year + '-' + local.month + '-' + local.day + 'T00:00:00Z');\n    day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7) - 7);\n    return day.toISOString().slice(0, 10);\n}\nreturn [{ json: { week_start: fixedWeek || previousTorontoMonday(new Date()) } }];"
+      },
+      "notes": "Fixed sample date by default. Clear fixedWeek for Toronto calendar weeks."
+    },
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0513",
+      "name": "Read Clients",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        180
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clients"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "notes": "Select your Google credential and the same test workbook in both readers. Check the tab name.",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0514",
+      "name": "Read Performance",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        420
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Performance"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "notes": "Select your Google credential and the same test workbook in both readers. Check the tab name.",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0515",
+      "name": "Wait For Both",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        760,
+        300
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "notes": "Wait for both reads. Do not join by row number."
+    },
+    {
+      "id": "ae4010d9-06b4-4040-a94a-0774274f0516",
+      "name": "Build Reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1010,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function buildReports(clients, performance, weekStart) {\n    const columns = ['spend_cents', 'leads', 'closes', 'revenue_cents'];\n    const issues = [];\n    const accounts = new Map();\n\n    function monday(value) {\n        if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || value.startsWith('0000')) return null;\n        const d = new Date(value + 'T00:00:00Z');\n        return d.getUTCDay() === 1 && d.toISOString().slice(0, 10) === value ? d : null;\n    }\n\n    // These are calendar dates, not instants. DST never changes the number of calendar days.\n    const previous = monday(weekStart);\n    if (!previous) throw new Error('INVALID_WEEK');\n    previous.setUTCDate(previous.getUTCDate() - 7);\n    const prior = previous.toISOString().slice(0, 10);\n    if (!Array.isArray(clients) || !clients.length) throw new Error('EMPTY_CLIENTS');\n    if (!Array.isArray(performance)) throw new Error('INVALID_PERFORMANCE');\n\n    function text(value, max) {\n        return typeof value === 'string' && value.trim() !== '' && value.length <= max &&\n            !/[\\x00-\\x1f\\x7f-\\x9f]/.test(value);\n    }\n    function validId(id) {\n        return text(id, 128) && id.trim() === id && !id.includes('|');\n    }\n\n    for (const client of clients) {\n        const { client_id: id, client_name, manager, active } = client;\n        if (!validId(id)) throw new Error('INVALID_CLIENT_ID');\n        if (accounts.has(id)) throw new Error('DUPLICATE_CLIENT');\n        if (![true, false, 'TRUE', 'FALSE'].includes(active)) throw new Error('INVALID_ACTIVE');\n        if (!text(client_name, 256) || !text(manager, 256)) throw new Error('INVALID_CLIENT');\n        accounts.set(id, {\n            identity: { client_id: id, client_name, manager },\n            active: active === true || active === 'TRUE',\n            current: [], previous: [], errors: new Set()\n        });\n    }\n\n    for (const row of performance) {\n        const { client_id: id, week_start: date } = row;\n        const account = accounts.get(id);\n        if (account && !account.active) continue;\n        if (!monday(date)) {\n            if (account) account.errors.add('INVALID_WEEK');\n            else issues.push({ client_id: validId(id) ? id : null, week_start: null, code: 'INVALID_WEEK' });\n            continue;\n        }\n        if (date !== weekStart && date !== prior) continue;\n        if (!account) {\n            const valid = validId(id);\n            issues.push({ client_id: valid ? id : null, week_start: date,\n                code: valid ? 'UNKNOWN_CLIENT' : 'INVALID_CLIENT_ID' });\n            continue;\n        }\n        account[date === weekStart ? 'current' : 'previous'].push(row);\n    }\n\n    function read(rows, required, errors) {\n        if (rows.length !== 1) {\n            if (rows.length > 1) errors.add('DUPLICATE_WEEK');\n            else if (required) errors.add('MISSING_CURRENT');\n            return null;\n        }\n        const result = {};\n        for (const key of columns) {\n            const raw = rows[0][key];\n            const value = typeof raw === 'string' ? raw.trim() : raw;\n            let error;\n            if (value == null || value === '') error = 'EMPTY_CELL';\n            else if (typeof value !== 'number' && (typeof value !== 'string' || !/^-?\\d+$/.test(value)))\n                error = 'NON_INTEGER';\n            else if (!Number.isSafeInteger(Number(value))) error = 'NON_INTEGER';\n            else if (Number(value) < 0) error = 'NEGATIVE';\n            if (error) errors.add(error);\n            result[key] = error ? null : Number(value);\n        }\n        if (result.leads !== null && result.closes !== null && result.closes > result.leads)\n            errors.add('CLOSES_EXCEED_LEADS');\n        return result;\n    }\n\n    // Round exact integer ratios half away from zero. Never serialize BigInt.\n    function ratio(n, d, percent = false, places = 2) {\n        if (d === 0) return null;\n        const scale = 10 ** places;\n        const numerator = BigInt(Math.abs(n)) * BigInt(scale) * (percent ? 100n : 1n);\n        const denominator = BigInt(d);\n        const rounded = (2n * numerator + denominator) / (2n * denominator);\n        if (rounded > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('METRIC_RANGE');\n        return rounded === 0n ? 0 : (n < 0 ? -1 : 1) * Number(rounded) / scale;\n    }\n\n    const reports = [];\n    for (const account of accounts.values()) {\n        if (!account.active) continue;\n        const errors = account.errors;\n        const current = read(account.current, true, errors);\n        const previous = read(account.previous, false, errors);\n        const flags = [];\n        let metrics = { cpl_cents: null, close_rate_pct: null, roas: null, leads_change_pct: null };\n        if (!errors.size) {\n            const { spend_cents, leads, closes, revenue_cents } = current;\n            try {\n                metrics = {\n                    cpl_cents: ratio(spend_cents, leads, false, 0),\n                    close_rate_pct: ratio(closes, leads, true),\n                    roas: ratio(revenue_cents, spend_cents),\n                    leads_change_pct: previous ? ratio(leads - previous.leads, previous.leads, true) : null\n                };\n                if (previous?.leads > 0 && BigInt(leads) * 10n <= BigInt(previous.leads) * 7n)\n                    flags.push('LEADS_DOWN');\n                if (leads === 0) flags.push('ZERO_LEADS');\n                if (!previous) flags.push('NO_BASELINE');\n            } catch (error) {\n                if (error.message !== 'METRIC_RANGE') throw error;\n                errors.add('METRIC_RANGE');\n            }\n        }\n        reports.push({ ...account.identity, status: errors.size ? 'data_error' : 'calculated',\n            current, previous, metrics, flags, errors: [...errors] });\n    }\n    return { week_start: weekStart, reports, issues };\n}\n\nfunction collect($) {\n    // Always Output Data emits {} for an empty sheet; keep actual rows with missing fields.\n    const rows = name => $(name).all().map(item => item.json)\n        .filter(row => Object.keys(row).some(key => key !== 'row_number'));\n    const clients = rows('Read Clients');\n    const performance = rows('Read Performance');\n    const weekStart = $('Report Week').first().json.week_start;\n    const result = buildReports(clients, performance, weekStart);\n    const stats = {\n        clients: clients.length,\n        performance: performance.length,\n        reports: result.reports.length,\n        calculated: result.reports.filter(r => r.status === 'calculated').length,\n        data_error: result.reports.filter(r => r.status === 'data_error').length,\n        issues: result.issues.length\n    };\n    return [{ json: { ...result, stats } }];\n}\n\nreturn collect($);"
+      },
+      "notes": "Intermediate results only. No AI, writeback or approval."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Report Week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Week": {
+      "main": [
+        [
+          {
+            "node": "Read Clients",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Performance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Clients": {
+      "main": [
+        [
+          {
+            "node": "Wait For Both",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Performance": {
+      "main": [
+        [
+          {
+            "node": "Wait For Both",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait For Both": {
+      "main": [
+        [
+          {
+            "node": "Build Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

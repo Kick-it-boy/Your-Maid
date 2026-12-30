@@ -20,7 +20,6 @@ namespace Your_Maid
             { "ImageHint", new[] { "Ctrl+V 粘贴截图，或拖入图片以在本机识别文字", "Paste a screenshot (Ctrl+V) or drop an image for local OCR", "Ctrl+V でスクリーンショットを貼り付けるか、画像をドロップして端末上で文字を認識", "Pega una captura (Ctrl+V) o arrastra una imagen para reconocer texto localmente", "Collez une capture (Ctrl+V) ou déposez une image pour reconnaître le texte en local" } },
             { "FoldAutomation", new[] { "收起办公侧栏", "Close automation sidebar", "自動化サイドバーを閉じる", "Cerrar la barra de automatización", "Fermer le volet d’automatisation" } },
             { "ClientWeeklyReports", new[] { "客户周报", "Weekly client reports", "顧客別週次レポート", "Informes semanales de clientes", "Rapports hebdomadaires clients" } },
-            { "ReportsPreview", new[] { "周报功能尚未开放。后续可在这里导入、审核并导出客户周报。", "Weekly reports are coming soon. You’ll be able to import, review and export them here.", "週次レポート機能は準備中です。今後、ここでレポートの取り込み、確認、書き出しができます。", "Próximamente podrás importar, revisar y exportar informes semanales aquí.", "Vous pourrez bientôt importer, vérifier et exporter vos rapports hebdomadaires ici." } },
             { "SkillRequest", new[] { "请用以下技能处理附件", "Process the attachments using", "添付資料に次のスキルを適用してください", "Procesa los adjuntos con", "Traiter les pièces jointes avec" } },
             { "LocalSkill", new[] { "本地", "Local", "ローカル", "Local", "Local" } },
             { "NoSkills", new[] { "暂无可用技能", "No skills available", "利用できるスキルがありません", "No hay habilidades disponibles", "Aucune compétence disponible" } },

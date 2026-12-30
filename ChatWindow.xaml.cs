@@ -33,6 +33,8 @@ namespace Your_Maid
             Closed += (s,e) => WebSearch.Reset(true);
             this.engine = engine;
             FontSize = Preferences.LargeText ? 22 : 17;
+            MinWidth = Math.Min(MinWidth, SystemParameters.WorkArea.Width);
+            MinHeight = Math.Min(MinHeight, SystemParameters.WorkArea.Height);
             Width = Math.Min(Width, SystemParameters.WorkArea.Width);
             Height = Math.Min(Height, SystemParameters.WorkArea.Height);
             engine.Changed += ShowState;
@@ -56,6 +58,13 @@ namespace Your_Maid
             Actions.ContextMenu.Opened += LoadSkillMenu;
             welcome = AddMessage(L10n.Get("Welcome"));
             this.databasePath = databasePath;
+            reportStore = ReportStore.ForChat(databasePath);
+            InitSync();
+            ChatBody.SizeChanged += (s,e) => AdaptChatLayout();
+            History.SizeChanged += (s,e) => {
+                if (e.WidthChanged)
+                    foreach (Border item in Messages.Children) item.MaxWidth = BubbleWidth;
+            };
             ConfigureHistory();
             ResetWebControls();
             if (Preferences.StartPrivate) SetPrivate(true);
@@ -70,6 +79,15 @@ namespace Your_Maid
             Caption.Text = L10n.Get(temporary ? "PrivateChat" : "Title") + " · " + L10n.Get(state.ToString());
         }
 
+        private double BubbleWidth => History.ActualWidth > 0 ? Math.Max(100,History.ActualWidth * .86) : Width * .58;
+
+        private void AdaptChatLayout()
+        {
+            double width = ChatBody.ActualWidth > 0 ? ChatBody.ActualWidth : Width;
+            ReportDrawer.Width = Math.Min(720,Math.Min(width,Math.Max(480,width * .48)));
+            DockPanel.SetDock(ProjectActions,width < 1020 || Preferences.LargeText ? Dock.Bottom : Dock.Right);
+        }
+
         private TextBlock AddMessage(string text, bool user = false, int insert = -1)
         {
             var label = new TextBlock
@@ -82,7 +100,7 @@ namespace Your_Maid
                 HorizontalAlignment = user ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 Background = user ? Send.Background : new SolidColorBrush(Color.FromRgb(255, 215, 231)),
                 CornerRadius = new CornerRadius(14), Padding = new Thickness(16, 10, 16, 10),
-                Margin = new Thickness(2, 7, 2, 7), MaxWidth = Width * .58, Child = label
+                Margin = new Thickness(2, 7, 2, 7), MaxWidth = BubbleWidth, Child = label
             };
             if (insert < 0) { Messages.Children.Add(bubble); History.ScrollToEnd(); }
             else Messages.Children.Insert(insert, bubble);
@@ -288,6 +306,8 @@ namespace Your_Maid
         private void ApplyPreferences()
         {
             L10n.Refresh();
+            AdaptChatLayout();
+            RefreshReportLanguage();
             SelectSkill(selectedSkill);
             foreach (Border bubble in Messages.Children)
                 if (bubble.Child is StackPanel panel)
@@ -321,6 +341,7 @@ namespace Your_Maid
         {
             AutomationPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
             ChatBody.IsEnabled = !open;
+            if (open && reportPage == null && !reportBusy) _ = LoadReports(null);
             (open ? FoldAutomation : AutomationButton).Focus();
         }
 

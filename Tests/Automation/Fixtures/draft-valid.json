@@ -1,0 +1,7 @@
+{
+  "summary": "Lead volume declined compared with the prior week.",
+  "observations": [
+    "The decline warrants a review of lead quality."
+  ],
+  "suggested_action": "Check the lead sources before changing the campaign."
+}

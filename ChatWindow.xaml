@@ -3,8 +3,11 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="{DynamicResource Ui.Title}" Width="960" Height="480" WindowStartupLocation="CenterScreen"
  AllowDrop="True" PreviewDragOver="DragFiles" PreviewDrop="DropFiles" PreviewKeyDown="PasteShortcut"
- WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+ WindowStyle="None" ResizeMode="CanResize" MinWidth="740" MinHeight="460" AllowsTransparency="True" Background="Transparent"
  FontFamily="Microsoft YaHei UI" FontSize="17" Foreground="#502038">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="0" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Background" Value="#BB275E"/>
@@ -35,7 +38,7 @@
       <ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
      </Grid.ColumnDefinitions>
      <Button Content="{DynamicResource Ui.Settings}" Background="Transparent" HorizontalAlignment="Left" Click="Settings"/>
-     <TextBlock Grid.Column="1" x:Name="Caption" MaxWidth="420" TextTrimming="CharacterEllipsis" Text="{DynamicResource Ui.Title}" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="1" x:Name="Caption" TextTrimming="CharacterEllipsis" Text="{DynamicResource Ui.Title}" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="AutomationButton" Click="ToggleAutomation" Padding="10,6" FontSize="15"
               Background="#98234F" VerticalAlignment="Center" Content="{DynamicResource Ui.OfficeAutomation}"/>
@@ -45,7 +48,7 @@
     </Grid>
    </Border>
    <Grid Grid.Row="1" x:Name="ChatBody">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="28*"/><ColumnDefinition Width="72*"/></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="28*" MinWidth="232" MaxWidth="360"/><ColumnDefinition Width="72*"/></Grid.ColumnDefinitions>
     <Border Background="#FFE1EC" CornerRadius="0,0,0,15" Padding="14">
      <DockPanel>
       <Button x:Name="Actions" DockPanel.Dock="Bottom" FontSize="17" Content="{DynamicResource Ui.Actions}" Background="White" Foreground="#98234F" Click="ShowMenu">
@@ -86,6 +89,8 @@
          <ListBox.ItemContainerStyle>
           <Style TargetType="ListBoxItem">
            <Setter Property="Focusable" Value="False"/>
+           <Setter Property="HorizontalAlignment" Value="Left"/>
+           <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}"/>
            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
           </Style>
          </ListBox.ItemContainerStyle>
@@ -124,9 +129,11 @@
     </Border>
     <DockPanel Grid.Column="1" Margin="18,12,18,14">
      <DockPanel x:Name="ProjectBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,6">
+      <WrapPanel DockPanel.Dock="Bottom" x:Name="ProjectActions">
        <Button x:Name="EditProjectButton" DockPanel.Dock="Right" Content="{DynamicResource Ui.EditProject}" FontSize="14" Padding="10,6" Click="EditProject"/>
        <Button x:Name="FilesButton" DockPanel.Dock="Right" Content="{DynamicResource Ui.ProjectFiles}" Click="ShowProjectFiles" Background="White" Foreground="#98234F" FontSize="14" Padding="9,5" Margin="0,0,6,0"/>
        <CheckBox DockPanel.Dock="Right" x:Name="AutoSearch" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,10,0" IsChecked="True" FontSize="14" Content="{DynamicResource Ui.AutoSearch}" ToolTip="{DynamicResource Ui.SearchHelp}"/>
+      </WrapPanel>
        <StackPanel Margin="0,0,8,0">
         <TextBlock x:Name="ProjectTitle" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="FolderLabel" FontSize="13" Foreground="#875069" TextTrimming="CharacterEllipsis"/>
@@ -209,25 +216,125 @@
    </Grid>
    <Grid Grid.Row="1" x:Name="AutomationPanel" Visibility="Collapsed">
     <Border Background="#20502038" CornerRadius="0,0,15,15" MouseLeftButtonDown="DismissAutomation"/>
-    <Border HorizontalAlignment="Right" MaxWidth="380" Background="#FFF8FA"
+    <Border x:Name="ReportDrawer" HorizontalAlignment="Right" Width="480" Background="#FFF8FA"
             BorderBrush="#E6B6C8" BorderThickness="1,0,0,0" CornerRadius="0,0,15,0" Padding="18">
      <DockPanel>
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
        <Button x:Name="FoldAutomation" DockPanel.Dock="Right" Content="✕" Padding="10,5"
                Background="Transparent" Foreground="#98234F" Click="ToggleAutomation"
                AutomationProperties.Name="{DynamicResource Ui.FoldAutomation}" ToolTip="{DynamicResource Ui.FoldAutomation}"/>
-       <TextBlock Text="{DynamicResource Ui.OfficeAutomation}" FontWeight="Bold" FontSize="21"
-                  TextWrapping="Wrap" VerticalAlignment="Center"/>
+       <WrapPanel VerticalAlignment="Center">
+        <TextBlock Text="{DynamicResource Ui.OfficeAutomation}" FontWeight="Bold" FontSize="21"
+                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,3"/>
+        <Button x:Name="WeeklyGuideButton" Content="{DynamicResource Ui.RGuide}" Click="OpenWeeklyGuide"
+                Padding="9,5" Margin="0,0,6,3" Background="#FFE1EC" Foreground="#76213F"/>
+        <Button x:Name="WeeklyKitButton" Content="{DynamicResource Ui.RKit}" Click="ExportWeeklyKit"
+                Padding="9,5" Margin="0,0,0,3" Background="#FFE1EC" Foreground="#76213F"/>
+       </WrapPanel>
       </DockPanel>
-      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-       <Border Background="White" CornerRadius="12" BorderThickness="1" BorderBrush="#F0CDDA" Padding="16">
-        <StackPanel>
-         <TextBlock Text="{DynamicResource Ui.ClientWeeklyReports}" Foreground="#98234F"
-                    FontWeight="Bold" TextWrapping="Wrap"/>
-         <TextBlock Text="{DynamicResource Ui.ReportsPreview}" Margin="0,9,0,0" TextWrapping="Wrap"/>
+      <Expander DockPanel.Dock="Top" Header="{DynamicResource Ui.RConnection}" Margin="0,0,0,8">
+       <ScrollViewer MaxHeight="235" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,4,10,6">
+         <StackPanel x:Name="SyncFields">
+          <CheckBox x:Name="SyncEnabled" Content="{DynamicResource Ui.REnable}" Margin="0,4"/>
+          <TextBlock Text="{DynamicResource Ui.RDisclosure}" TextWrapping="Wrap" Foreground="#76213F"/>
+          <TextBlock Text="GET · Webhook URL" Margin="0,5,0,0"/>
+          <TextBox x:Name="SyncAddress" MaxLength="2048" TextChanged="SyncAddressChanged" Padding="5"/>
+          <TextBlock Text="X-Your-Maid-Key" Margin="0,4,0,0"/>
+          <PasswordBox x:Name="SyncSecret" MaxLength="512" Padding="5"/>
+          <TextBlock Text="{DynamicResource Ui.RWeekLabel}" Margin="0,4,0,0"/>
+          <TextBox x:Name="SyncWeek" MaxLength="10" Padding="5"/>
+          <WrapPanel Margin="0,5">
+           <Button Content="{DynamicResource Ui.RSaveSync}" Click="SaveSync" Margin="0,0,5,3"/>
+           <Button x:Name="ProbeButton" Content="{DynamicResource Ui.RProbe}" Click="RunSync" Margin="0,0,5,3"/>
+           <Button x:Name="SyncButton" Content="{DynamicResource Ui.RFetch}" Click="RunSync"/>
+          </WrapPanel>
+         </StackPanel>
+         <Button x:Name="StopSync" Visibility="Collapsed" Content="{DynamicResource Ui.RStopSync}" Click="CancelSync"/>
+         <TextBlock x:Name="SyncStatus" TextWrapping="Wrap" Foreground="#85224A" AutomationProperties.LiveSetting="Polite"/>
+         <TextBlock x:Name="SyncLast" TextWrapping="Wrap"/>
         </StackPanel>
-       </Border>
-      </ScrollViewer>
+       </ScrollViewer>
+      </Expander>
+      <DockPanel x:Name="ReportWorkspace">
+       <StackPanel DockPanel.Dock="Top">
+        <DockPanel>
+         <ComboBox x:Name="ReportWeek" DockPanel.Dock="Right" SelectionChanged="WeekChanged" Padding="6,3" VerticalAlignment="Center"
+                   AutomationProperties.Name="{DynamicResource Ui.RWeekLabel}" FontSize="15"/>
+         <TextBlock Text="{DynamicResource Ui.ClientWeeklyReports}" FontWeight="Bold" Foreground="#98234F"
+                    VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0"/>
+        </DockPanel>
+        <WrapPanel Margin="0,8,0,0">
+         <WrapPanel.Resources>
+          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+           <Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0,0,5,4"/>
+           <Setter Property="FontSize" Value="14"/>
+          </Style>
+         </WrapPanel.Resources>
+         <Button Content="{DynamicResource Ui.RImport}" Click="ImportReport"/>
+         <Button Content="{DynamicResource Ui.RDemo}" Tag="demo" Click="ImportReport" Background="#FFE1EC" Foreground="#76213F"/>
+         <Button x:Name="ClearReports" Content="{DynamicResource Ui.RClear}" Click="ConfirmClearReports"
+                 Background="Transparent" Foreground="#98234F"/>
+        </WrapPanel>
+        <TextBlock x:Name="ReportNotice" FontSize="14" TextWrapping="Wrap" Foreground="#85224A" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+       <Grid>
+        <DockPanel x:Name="ReportOverview">
+         <TextBlock DockPanel.Dock="Top" x:Name="ReportTotals" TextWrapping="Wrap" FontSize="15" Margin="0,6"/>
+         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" TextElement.FontSize="15">
+          <RadioButton x:Name="AllReports" Content="{DynamicResource Ui.RAll}" IsChecked="True" Click="FilterReports" Margin="0,0,14,4"/>
+          <RadioButton x:Name="RiskReports" Content="{DynamicResource Ui.RRisk}" Click="FilterReports" Margin="0,0,14,4"/>
+          <RadioButton x:Name="ErrorReports" Content="{DynamicResource Ui.RErrors}" Click="FilterReports"/>
+         </WrapPanel>
+         <Grid>
+          <TextBlock x:Name="NoReports" TextWrapping="Wrap" Foreground="#876B77" Margin="0,10"/>
+          <ListBox x:Name="ReportRows" HorizontalContentAlignment="Stretch" BorderThickness="0" Background="Transparent"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+           <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+             <Setter Property="HorizontalAlignment" Value="Left"/>
+             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+             <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}"/>
+            </Style>
+           </ListBox.ItemContainerStyle>
+           <ListBox.ItemTemplate>
+            <DataTemplate>
+             <Button Click="OpenReport" Background="White" Foreground="#502038" Padding="0" Margin="0,2">
+              <Button.Template>
+               <ControlTemplate TargetType="Button">
+                <Border CornerRadius="10" Background="{TemplateBinding Background}" Padding="12,9" BorderThickness="1" BorderBrush="#F0CDDA">
+                 <ContentPresenter/>
+                </Border>
+                <ControlTemplate.Triggers>
+                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFE1EC"/></Trigger>
+                 <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="#FFE1EC"/></Trigger>
+                </ControlTemplate.Triggers>
+               </ControlTemplate>
+              </Button.Template>
+              <StackPanel>
+               <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Foreground="{Binding Tone}" FontSize="14" Margin="6,0,0,0"/>
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+               </DockPanel>
+               <TextBlock Text="{Binding Caption}" Foreground="#745667" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="14"/>
+              </StackPanel>
+             </Button>
+            </DataTemplate>
+           </ListBox.ItemTemplate>
+          </ListBox>
+         </Grid>
+        </DockPanel>
+        <DockPanel x:Name="ReportDetails" Visibility="Collapsed">
+         <Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="{DynamicResource Ui.RBack}" Click="BackToReports"
+                 Background="Transparent" Foreground="#98234F" Padding="0,7" FontSize="15"/>
+         <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Border Background="White" Padding="14" CornerRadius="10">
+           <StackPanel x:Name="DetailLines"/>
+          </Border>
+         </ScrollViewer>
+        </DockPanel>
+       </Grid>
+      </DockPanel>
      </DockPanel>
     </Border>
    </Grid>

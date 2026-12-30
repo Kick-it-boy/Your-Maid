@@ -86,6 +86,23 @@
       <Private>false</Private>
     </Reference>
     <Compile Include="ScreenshotReader.cs" />
+    <Compile Include="ReportBatch.cs" />
+    <Compile Include="ReportSync.cs" />
+    <Compile Include="SyncSidebar.cs" />
+    <Reference Include="System.Security" />
+    <Compile Include="ReportStore.cs" />
+    <Compile Include="WordPackage.cs" />
+    <Compile Include="ReviewStore.cs" />
+    <Compile Include="ReviewSidebar.cs" />
+    <Compile Include="ReportSidebar.cs" />
+    <Compile Include="WeeklyGuide.cs" />
+    <EmbeddedResource Include="Tests\Automation\Fixtures\Clients.csv;Tests\Automation\Fixtures\Performance.csv;docs\automation\measurements.csv;Workflows\weekly\Your-Maid-Weekly-03.json;Workflows\weekly\Your-Maid-Weekly-04-Mock.json;Workflows\weekly\Your-Maid-Weekly-04.json;Workflows\weekly\Your-Maid-Weekly-05.json;Workflows\weekly\start-local-model.ps1">
+      <LogicalName>WeeklyKit.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="docs\automation\manual\weekly-zh.pdf;docs\automation\manual\weekly-en.pdf;docs\automation\manual\weekly-ja.pdf;docs\automation\manual\weekly-es.pdf;docs\automation\manual\weekly-fr.pdf">
+      <LogicalName>Guides.%(Filename).pdf</LogicalName>
+    </EmbeddedResource>
+    <Compile Include="ReportStrings.cs" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
@@ -180,7 +197,7 @@
   <Target Name="BuildUpdater" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="@(UpdaterSource);@(UpdaterKey);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)Your-Maid.Updater.exe">
     <Csc Sources="@(UpdaterSource)" DefineConstants="UPDATER" Resources="@(UpdaterKey)" References="@(ReferencePath)" TargetType="winexe" Optimize="true" Deterministic="true" OutputAssembly="$(IntermediateOutputPath)Your-Maid.Updater.exe" />
   </Target>
-  <Target Name="BuildOfficeServer" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs;$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)MaidOffice.exe">
-    <Csc Sources="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs" References="@(ReferencePath)" TargetType="exe" Optimize="true" Deterministic="true" OutputAssembly="$(IntermediateOutputPath)MaidOffice.exe" />
+  <Target Name="BuildOfficeServer" BeforeTargets="PrepareResourceNames" DependsOnTargets="ResolveReferences" Inputs="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs;WordPackage.cs;$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)MaidOffice.exe">
+    <Csc Sources="Mcp\OfficeServer.cs;Mcp\OfficeFunctions.cs;WordPackage.cs" References="@(ReferencePath)" TargetType="exe" Optimize="true" Deterministic="true" OutputAssembly="$(IntermediateOutputPath)MaidOffice.exe" />
   </Target>
 </Project>

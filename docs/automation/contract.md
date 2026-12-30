@@ -10,6 +10,8 @@ UTF-8 CSV 首行为精确列名。字符串 ID 区分大小写，保留前导零
 
 ## 传输与值
 
+阶段二本机限制为 UTF-8（可带 BOM）、最多 5 MiB、每批 1–5000 个客户。批次和客户 ID 最多 128 字符，客户名称和负责人最多 256 字符。revision 为正 Int32。原始非负整数不超过 JavaScript 安全整数上限，错误单元格用 null 表示。摘要上限 2000 字符，建议及每条观察上限 1000 字符。按序保留观察，按序号规则排序 flags、errors 后比较，代码使用大写英文、数字和下划线。批次 ID 重用时必须匹配原周次和成员版本。时间和属性顺序不参与报告版本比较。
+
 本地文件与认证 GET 查询 week_start 使用同一 UTF-8 JSON。仅 HTTPS 或回环 HTTP，Header 认证，禁止跨主机跳转。建议初始上限 5 MiB，读取时限制，待实测。以下字段均必填，示例见 [batch.json](../../Tests/Automation/Fixtures/batch.json)。
 
 - 根对象 schema_version 为整数 1，batch_id 非空文本，week_start 为请求周一，generated_at_utc 为完成时间 ISO 8601 UTC Z，reports 为客户唯一的数组。
