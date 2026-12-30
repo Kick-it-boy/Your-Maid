@@ -1,7 +1,7 @@
 {
-  "zh": "办公自动化侧栏新增本地环境管理。可启动已安装的 n8n，直接打开工作流列表。可手动开启本机模型 API，与聊天共享模型，退出小女仆时关闭。五语教程已更新。",
-  "en": "Start installed n8n and open workflows directly from Local services. The optional local API shares the chat model and stops on app exit. Updated guides in five languages.",
-  "ja": "ローカル環境から導入済みの n8n を起動し、フロー一覧を直接開けます。チャットとモデルを共有するローカル API はアプリ終了時に停止します。5 言語のガイドも更新しました。",
-  "es": "Inicia n8n ya instalado y abre los flujos desde Entorno local. La API local opcional comparte el modelo del chat y se detiene al salir. Guías actualizadas en cinco idiomas.",
-  "fr": "Démarrez n8n déjà installé et ouvrez les flux depuis Services locaux. L’API locale facultative partage le modèle du chat et s’arrête à la fermeture. Guides actualisés en cinq langues."
+  "zh": "同一 Windows 会话中只运行一个小女仆。再次打开时，已运行的小女仆会继续工作，新进程自动退出。",
+  "en": "Only one copy of Your-Maid runs per Windows session. Opening it again leaves the running app undisturbed.",
+  "ja": "同じ Windows セッションで起動できる小女仆は 1 つだけです。再度開いても、起動中のアプリはそのまま動作します。",
+  "es": "Solo se ejecuta una instancia de Your-Maid por sesión de Windows. Volver a abrirla no interrumpe la sesión actual.",
+  "fr": "Une seule instance de Your-Maid peut fonctionner par session Windows. Une nouvelle ouverture ne perturbe pas l’application en cours."
 }

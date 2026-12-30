@@ -1,12 +1,16 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.4.2 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.2-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.4.3 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
 ## 简体中文
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
+
+### v0.4.3 更新内容
+
+- 同一 Windows 会话中只运行一个小女仆。再次打开时，已运行的小女仆会继续工作，新进程自动退出。
 
 ### v0.4.2 更新内容
 
@@ -47,13 +51,13 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.4.2）
+### 下载安装（v0.4.3）
 
-**[下载 Your-Maid v0.4.2 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.2-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.2)
+**[下载 Your-Maid v0.4.3 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.3)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `29baf1c036d5dd3f52f1859596a5e0a48f45e6723cef791a4185160151c597e8`。
+安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `143c40e3c2e47f1a9a1c9e111b879056bd7cefce6d809554a7c513417eb5a9b2`。
 
 ### 开始使用
 
@@ -87,6 +91,10 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 ## English
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
+
+### What’s new in v0.4.3
+
+- Only one copy of Your-Maid runs per Windows session. Opening it again leaves the running app undisturbed.
 
 ### What’s new in v0.4.2
 
@@ -127,9 +135,9 @@ Open **Settings → General → Desktop pet size** and choose Small (default, 96
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.4.2)
+### Download and install (v0.4.3)
 
-**[Download the v0.4.2 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.2-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.2)
+**[Download the v0.4.3 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.3)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
@@ -137,7 +145,7 @@ Open **Settings → App language** to change the interface and default reply lan
 
 The Windows installer is not code-signed. Verify the installer’s SHA-256 before running it.
 
-`29baf1c036d5dd3f52f1859596a5e0a48f45e6723cef791a4185160151c597e8`
+`143c40e3c2e47f1a9a1c9e111b879056bd7cefce6d809554a7c513417eb5a9b2`
 
 ### Getting started
 

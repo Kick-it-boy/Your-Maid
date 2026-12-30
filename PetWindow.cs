@@ -38,7 +38,16 @@ namespace Your_Maid
         [STAThread]
         public static void Main()
         {
-            if (Updates.UpdateLaunch.RecoverBeforeStartup()) return;
+            // Keep the handle alive across startup recovery and the entire WPF message loop.
+            using (var instance = new System.Threading.Mutex(false, @"Local\Your-Maid.Desktop", out bool first))
+            {
+                if (!first || Updates.UpdateLaunch.RecoverBeforeStartup()) return;
+                RunApplication();
+            }
+        }
+
+        private static void RunApplication()
+        {
             var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
             L10n.Refresh();
             Updates.UpdateWindow.Schedule();
