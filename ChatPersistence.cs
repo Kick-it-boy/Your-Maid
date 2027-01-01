@@ -87,7 +87,9 @@ namespace Your_Maid
                         latest && item.State == "complete",item.Question);
                     continue;
                 }
-                ShowEvidence(AddMessage(answer, false, at++), evidence);
+                var restored=AddMessage(answer, false, at++);
+                if (item.State=="complete") ChatMarkdown.Display(restored,answer);
+                ShowEvidence(restored, evidence);
                 if (latest && (item.State == "complete" || item.State == "no_sources"))
                     recentSources = evidence != null && !evidence.Manual ? evidence.Names : Array.Empty<string>();
             }

@@ -96,6 +96,7 @@ namespace Your_Maid
                 Text = text, TextWrapping = TextWrapping.Wrap,
                 Foreground = user ? Brushes.White : Foreground
             };
+            if (!user) EnableDocumentMenu(label);
             var bubble = new Border
             {
                 HorizontalAlignment = user ? HorizontalAlignment.Right : HorizontalAlignment.Left,
@@ -129,6 +130,7 @@ namespace Your_Maid
             if (text.Length == 0 && files.Count > 0) text = selectedSkill?.Request ?? L10n.Get("Summary");
             if (text.Length == 0 || !Send.IsEnabled) return;
             var requested = selectedSkill;
+            string document = requested == null ? ChatDocuments.Detect(text) : null;
             if (requested != null && requested.Tools.Count > 0)
             {
                 if (requested.Tools.Contains("excel_stats"))
@@ -161,6 +163,11 @@ namespace Your_Maid
             try
             {
                 string toolContext = "", toolHeader = "";
+                if (document != null)
+                {
+                    toolContext = ChatDocuments.Guidance(document,text);
+                    messages[0] = SystemMessage(toolContext);
+                }
                 if (requested != null)
                 {
                     if (requested.Tools.Count > 0)
@@ -184,7 +191,7 @@ namespace Your_Maid
                     }
                     messages[0] = SystemMessage(toolContext, useSkill: true);
                 }
-                if (files.Count == 0 && selectedSkill == null && !(projectIndex != null && AutoSearch.IsChecked == true))
+                if (document == null && files.Count == 0 && selectedSkill == null && !(projectIndex != null && AutoSearch.IsChecked == true))
                 {
                     var result = await TryOfficeAsync(text, reply, generation.Token);
                     generation.Token.ThrowIfCancellationRequested();
@@ -230,7 +237,7 @@ namespace Your_Maid
                     return;
                 }
                 var body = json.Serialize(new { messages, stream = true, max_tokens = engine.Profile?.Compact == true ? 512 : 1024 });
-                await engine.RunAsync(body, piece =>
+                Action<string> append = piece =>
                 {
                     bool follow = History.ScrollableHeight - History.VerticalOffset < 24;
                     if (answer.Length==0 && toolHeader.Length>0) answer=toolHeader+"\n\n";
@@ -238,14 +245,19 @@ namespace Your_Maid
                     partialAnswer = answer;
                     reply.Text = answer;
                     if (follow) History.ScrollToEnd();
-                }, generation.Token);
+                };
+                await engine.RunAsync(body,append,generation.Token);
+                if (document=="pptx")
+                    await ChatDocuments.CompleteSlides(engine,messages,text,answer,append,generation.Token);
                 generation.Token.ThrowIfCancellationRequested();
                 if (string.IsNullOrWhiteSpace(answer)) throw new InvalidOperationException(L10n.Get("EmptyReply"));
                 reply.Text = answer;
                 state = "complete";
                 if (files.Count == 0) RememberTurn(question, answer);
                 else previous = text + "\n" + answer;
-                if (requested!=null && requested.Tools.Contains("word_document"))
+                if (document != null)
+                    await SaveDocument(document,answer,reply,generation.Token,text);
+                else if (requested!=null && requested.Tools.Contains("word_document"))
                 {
                     try
                     {
@@ -268,6 +280,7 @@ namespace Your_Maid
             {
                 if (answer.Length == 0) activeEvidence = null;
                 var sources = Decode(activeEvidence);
+                if (state=="complete") ChatMarkdown.Display(reply,reply.Text);
                 ShowEvidence(reply, sources);
                 if (state == "complete")
                     recentSources = sources != null && !sources.Manual ? sources.Names : Array.Empty<string>();

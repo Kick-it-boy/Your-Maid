@@ -4,6 +4,20 @@ namespace Your_Maid
     {
         private static void AddMcpStrings()
         {
+            Text.Add("DocSlideCount",new[] { "保存演示文稿（共 {0} 页）", "Save presentation ({0} slides)", "プレゼンテーションを保存（全 {0} 枚）", "Guardar presentación ({0} diapositivas)", "Enregistrer la présentation ({0} diapositives)" });
+            Text.Add("DocExcelTip",new[] { "保存时可选图表类型，支持常用计算公式。", "Choose a chart when saving. Basic formulas are supported.", "保存時にグラフを選択できます。基本的な数式に対応します。", "Elige un gráfico al guardar. Se admiten fórmulas básicas.", "Choisissez un graphique à l’enregistrement. Les formules simples sont prises en charge." });
+            Text.Add("DocSlidesTip",new[] { "保存时可选模板，按每页主题自动配图。", "Choose a theme when saving. Illustrations follow each slide’s topic.", "保存時にテーマを選択できます。各スライドに合わせて図を挿入します。", "Elige una plantilla al guardar. Cada diapositiva se ilustra según su tema.", "Choisissez un modèle à l’enregistrement. Les illustrations suivent le sujet de chaque diapositive." });
+            Text.Add("Doc_bar",new[] { "Excel 柱状图","Excel column chart","Excel 縦棒グラフ","Excel con columnas","Excel avec histogramme" });
+            Text.Add("Doc_line",new[] { "Excel 折线图","Excel line chart","Excel 折れ線グラフ","Excel con gráfico de líneas","Excel avec courbe" });
+            Text.Add("Doc_pie",new[] { "Excel 饼图","Excel pie chart","Excel 円グラフ","Excel con gráfico circular","Excel avec graphique en secteurs" });
+            Text.Add("Doc_none",new[] { "Excel 无图表","Excel without chart","Excel グラフなし","Excel sin gráfico","Excel sans graphique" });
+            Text.Add("Doc_business",new[] { "商务蓝绿","Business teal","ビジネス","Ejecutivo","Professionnel" });
+            Text.Add("Doc_tech",new[] { "深色科技","Dark technology","ダークテック","Tecnología oscura","Technologie sombre" });
+            Text.Add("Doc_minimal",new[] { "暖色极简","Warm minimal","暖色ミニマル","Minimalista cálido","Minimaliste chaleureux" });
+            Text.Add("DocMarkdownTip",new[] { "保留回答中的 Markdown 源码。", "Keep the original Markdown.", "元の Markdown 記法を保持します。", "Conserva el Markdown original.", "Conserve le Markdown d’origine." });
+            Text.Add("DocSaveAs",new[] { "另存为", "Save as", "名前を付けて保存", "Guardar como", "Enregistrer au format" });
+            Text.Add("DocSaved",new[] { "已保存", "Saved", "保存しました", "Guardado", "Fichier enregistré" });
+            Text.Add("DocFailed",new[] { "文件未保存。请检查扩展名和保存位置，或缩短正文后重试。", "File not saved. Check the extension and folder, or try a shorter document.", "保存できませんでした。拡張子と保存先を確認するか、本文を短くしてください。", "No se guardó el archivo. Comprueba la extensión y la carpeta o acorta el texto.", "Échec de l’enregistrement. Vérifiez l’extension et le dossier ou raccourcissez le texte." });
             Text.Add("AutoOffice",new[] { "允许普通聊天自动查询时间、统计文字和计算算式或日期", "Allow time, text counts, arithmetic and dates in regular chats", "通常のチャットで時刻、文字数、数式、日付の自動処理を許可", "Permitir hora, recuento, cálculos y fechas en chats normales", "Autoriser heure, comptage, calculs et dates dans les discussions ordinaires" });
             Text.Add("ToolNeedText",new[] { "请在冒号后粘贴要统计的文字，例如“统计字数：你好”。", "Paste the text after a colon, e.g. “Count characters: Hello”.", "コロンの後に文章を入力してください。例「文字数を数えて：こんにちは」", "Añade el texto tras dos puntos, por ejemplo «Contar caracteres: Hola».", "Ajoutez le texte après deux points, par exemple « Compter les caractères : Bonjour »." });
             Text.Add("ToolSetup",new[] { "请先打开「添加文件 / 更多 → 部署 MCP」，部署本地办公助手后再试。", "Open Files & more → Deploy MCP, deploy local office tools and retry.", "「ファイル・その他 → MCP を導入」でローカル事務ツールを導入してから再試行してください。", "Abre Archivos y más → Implementar MCP, instala las herramientas locales e inténtalo de nuevo.", "Ouvrez Fichiers et plus → Déployer MCP, installez les outils locaux et réessayez." });

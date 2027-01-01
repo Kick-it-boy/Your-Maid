@@ -1,12 +1,16 @@
 # Your-Maid
 
-[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.4.3 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)**
+[简体中文](#简体中文) · [English](#english) · **[下载 / Download v0.4.4 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.4-win-x64-offline.exe)**
 
 ![小悠待机动画 / Your-Maid idle animation](Assets/Idle.gif)
 
 ## 简体中文
 
 Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打开聊天，把文件拖进窗口，就能请她总结内容或查找信息。对话和附件分析都在本机完成。
+
+### v0.4.4 更新内容
+
+- 在聊天中生成 PDF、DOCX、TXT、XLSX、PPTX 和 Markdown，或右键另存已有回答。Excel 支持常用公式和三种图表，PPT 提供三套模板和离线矢量配图。
 
 ### v0.4.3 更新内容
 
@@ -19,6 +23,18 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 更新五语教程。模型 API 请从侧栏或手动脚本二选一启动。
 - 0.3.6、0.4.0 和 0.4.1 可在设置中检查更新。0.3.4 和 0.3.5 请先升级至 0.3.6，重启后再次检查。
 - **离线安装**　使用 0.3.3 或更早版本、无法联网或不能正常更新时，退出应用并将完整安装包安装到原目录。
+
+### 聊天生成文件（v0.4.4）
+
+普通聊天支持 PDF、DOCX、TXT、XLSX、PPTX 和 Markdown（.md）。每次指定一种格式。模型完成正文后，选择文件保存位置。取消保存会保留聊天正文。也可右键点击已有回答另存为其他格式。
+
+- “生成 XLSX 采购表，列为商品、数量、单价、金额。纸张 3 份单价 10，笔 4 支单价 8。金额用公式计算，最后合计，附金额折线图。” 每个 Markdown 表格对应一张工作表。存在表格时只导出表格，无表格时逐行放入单列。
+- 同表数字支持 A1 引用、四则运算、括号、百分号、ROUND 以及单一区域的 SUM、AVERAGE、COUNT、MIN、MAX。公式示例为 `=B2*C2`、`=SUM(D2:D3)`。不能安全求值的公式（包括外部引用、循环和除零）保留为文字。请核对模型选择的公式和范围。
+- 在保存窗口的文件类型中选择柱状图、折线图、饼图或无图表。每张表最多生成一张图，首列为类别，至少需要两行明细和一个完整数值列。默认选择提示词最后提及的匹配列，否则使用首个可用数值列。饼图含负值或全零时改用柱状图。
+- “制作 3 页深色科技 PPT，介绍收集数据、生成草稿和人工审批。” 保存时可选商务蓝绿、深色科技或暖色极简。一级、二级标题和分隔线划分幻灯片，长内容会续页。实际页数见保存窗口。每页根据文字在本地组合可编辑的矢量图形，不下载图片。
+- “生成 Markdown 项目计划，包含标题、列表和里程碑表格。” 普通聊天显示常用 Markdown 样式，右键保存为 .md 可保留原始标记。DOCX 支持标题、粗体、斜体和表格，PDF 会将表格转换为分行文字。
+
+文件由本机生成，无需安装 Office。DOCX 使用基础标题和段落，TXT 使用 UTF-8。PDF 优先嵌入字体，如果本机没有能覆盖全文的受支持字体，则生成图片型 PDF，此时无法直接搜索或复制文字。保存前请检查正文是否完整。办公侧栏的客户周报仍需审批后才能导出。
 
 ### 联网搜索
 
@@ -51,13 +67,13 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 - 启用自动检索后，提问会在本机读取并缓存候选资料。回答下方列出提供给模型的文件及选段状态。手动添加附件时只分析所选附件。检索有范围限制，重要数据请核对原文。
 - 在「设置 → 存储与隐私」管理缓存、导出 TXT 或 JSON、清空历史。临时聊天不写入聊天数据库和正文缓存。普通聊天、项目索引和导出文件均未加密。
 
-### 下载安装（v0.4.3）
+### 下载安装（v0.4.4）
 
-**[下载 Your-Maid v0.4.3 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.3)
+**[下载 Your-Maid v0.4.4 离线安装包 · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.4-win-x64-offline.exe)**　|　[版本说明与校验方法](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.4)
 
 适用于 Windows 10 1903 及以上版本、Windows 11 x64，需 .NET Framework 4.8 或更高版本。只需下载一个 EXE，双击安装后即可离线使用。已包含模型和推理引擎，无需单独安装 Ollama 或 Office。
 
-安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `143c40e3c2e47f1a9a1c9e111b879056bd7cefce6d809554a7c513417eb5a9b2`。
+安装包未使用 Windows 代码签名。请在运行前核对文件摘要。安装包 SHA-256 为 `3ce010b2e8618ac5afe7783d44d622038f4891f03994b28008b0a922ceb3d685`。
 
 ### 开始使用
 
@@ -92,6 +108,10 @@ Your-Maid 是一款离线 Windows 桌面助手。双击桌面上的小女仆打�
 
 Your-Maid is an offline desktop assistant for Windows. Double-click the maid on your desktop to open a chat, then drop in a document to summarize it or look up details. Chat and document analysis run locally on your PC.
 
+### What’s new in v0.4.4
+
+- Create PDF, DOCX, TXT, XLSX, PPTX and Markdown files in chat or right-click a reply to save it. Excel supports common formulas and three chart types. PowerPoint includes three themes and offline vector illustrations.
+
 ### What’s new in v0.4.3
 
 - Only one copy of Your-Maid runs per Windows session. Opening it again leaves the running app undisturbed.
@@ -103,6 +123,18 @@ Your-Maid is an offline desktop assistant for Windows. Double-click the maid on 
 - Updated guides in five languages. Start the model from either the sidebar or the manual script.
 - Check for updates from 0.3.6, 0.4.0 or 0.4.1. From 0.3.4 or 0.3.5, first update to 0.3.6, restart and check again.
 - **Offline installation.** For v0.3.3 or earlier, offline PCs or failed updates, close the app and run the full installer in the existing installation folder.
+
+### Create files in chat (v0.4.4)
+
+Regular chat supports PDF, DOCX, TXT, XLSX, PPTX and Markdown (.md). Request one format at a time. Choose a location when the draft is ready. Cancelling keeps the draft in chat. Right-click a reply to save it in another format.
+
+- “Create an XLSX table with item, quantity, unit price and amount. Paper costs 10 each for 3 packs and pens cost 8 each for 4 pens. Calculate amounts with formulas, add a total and chart the amounts.” Each Markdown table becomes a worksheet. Only tables are exported when present. Otherwise each line becomes a row in one column.
+- Numeric formulas support same-sheet A1 references, arithmetic, parentheses, percentages, ROUND and single-range SUM, AVERAGE, COUNT, MIN and MAX. Try `=B2*C2` or `=SUM(D2:D3)`. Unsupported formulas, external references, cycles and division by zero remain text. Check the generated formulas and ranges.
+- The save dialog offers column, line, pie and no chart. Each sheet can have one chart with categories in the first column and at least two data rows. The last matching numeric column mentioned in the prompt is used, or the first complete numeric column if none match. Negative or all-zero series use columns instead of a pie.
+- “Make a 3-slide dark technology PowerPoint about collecting data, drafting updates and human review.” Choose Business teal, Dark technology or Warm minimal when saving. Level one and two headings and horizontal rules start slides. Long sections continue on additional slides. Check the final slide count in the save dialog. Each slide uses editable vector illustrations assembled locally by topic.
+- “Write a Markdown project plan with headings, lists and a milestone table.” Chat displays common Markdown styles. Saving as .md keeps the source. DOCX supports headings, bold, italics and tables. PDF presents table rows as text.
+
+Files are created locally without Office. DOCX uses basic headings and paragraphs. TXT uses UTF-8. PDFs use embedded fonts when possible. If no supported local font covers the text, the PDF contains images and its text cannot be copied or searched directly. Check the draft for completeness before saving. Weekly reports in Office Automation still require approval before export.
 
 ### Web search
 
@@ -135,9 +167,9 @@ Open **Settings → General → Desktop pet size** and choose Small (default, 96
 - Auto search reads and caches candidate documents locally. Replies show the files supplied to the model and whether excerpts were used. Manual attachments take priority. Search coverage is limited, so verify important details against the originals.
 - Open **Settings → Storage & privacy** to manage caches, export TXT or JSON and erase history. Temporary chats skip history and document caching. Regular chats, indexes and exports are unencrypted.
 
-### Download and install (v0.4.3)
+### Download and install (v0.4.4)
 
-**[Download the v0.4.3 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.3-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.3)
+**[Download the v0.4.4 offline installer · Windows x64 · 2.77 GB](https://pub-297e5a193f804839bc17aaf916ef82ae.r2.dev/Your-Maid-0.4.4-win-x64-offline.exe)** · [Release notes and verification instructions](https://github.com/Kick-it-boy/Your-Maid/releases/tag/v0.4.4)
 
 Requires 64-bit Windows 10 version 1903 or later or Windows 11, with .NET Framework 4.8 or later. Download and run the single EXE. It includes Qwen3.5-4B, llama.cpp, and the document readers. You can use it offline without installing Ollama or Microsoft Office.
 
@@ -145,7 +177,7 @@ Open **Settings → App language** to change the interface and default reply lan
 
 The Windows installer is not code-signed. Verify the installer’s SHA-256 before running it.
 
-`143c40e3c2e47f1a9a1c9e111b879056bd7cefce6d809554a7c513417eb5a9b2`
+`3ce010b2e8618ac5afe7783d44d622038f4891f03994b28008b0a922ceb3d685`
 
 ### Getting started
 

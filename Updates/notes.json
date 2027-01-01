@@ -1,7 +1,7 @@
 {
-  "zh": "同一 Windows 会话中只运行一个小女仆。再次打开时，已运行的小女仆会继续工作，新进程自动退出。",
-  "en": "Only one copy of Your-Maid runs per Windows session. Opening it again leaves the running app undisturbed.",
-  "ja": "同じ Windows セッションで起動できる小女仆は 1 つだけです。再度開いても、起動中のアプリはそのまま動作します。",
-  "es": "Solo se ejecuta una instancia de Your-Maid por sesión de Windows. Volver a abrirla no interrumpe la sesión actual.",
-  "fr": "Une seule instance de Your-Maid peut fonctionner par session Windows. Une nouvelle ouverture ne perturbe pas l’application en cours."
+  "zh": "在聊天中生成 PDF、DOCX、TXT、XLSX、PPTX 和 Markdown，或右键另存已有回答。Excel 支持常用公式和三种图表，PPT 提供三套模板和离线矢量配图。",
+  "en": "Create PDF, DOCX, TXT, XLSX, PPTX and Markdown files in chat or right-click a reply to save it. Excel supports common formulas and three chart types. PowerPoint includes three themes and offline vector illustrations.",
+  "ja": "チャットで PDF、DOCX、TXT、XLSX、PPTX、Markdown を作成できます。回答の右クリック保存にも対応。Excel には基本的な数式と 3 種類のグラフ、PowerPoint には 3 種類のテーマとオフラインのベクターイラストを用意しました。",
+  "es": "Crea archivos PDF, DOCX, TXT, XLSX, PPTX y Markdown en el chat o guarda una respuesta con el botón derecho. Excel admite fórmulas comunes y tres tipos de gráficos. PowerPoint incluye tres temas e ilustraciones vectoriales sin conexión.",
+  "fr": "Créez des fichiers PDF, DOCX, TXT, XLSX, PPTX et Markdown dans le chat ou enregistrez une réponse par clic droit. Excel prend en charge les formules courantes et trois types de graphiques. PowerPoint propose trois thèmes et des illustrations vectorielles hors ligne."
 }

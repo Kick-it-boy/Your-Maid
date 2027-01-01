@@ -92,6 +92,15 @@
     <Reference Include="System.Security" />
     <Compile Include="ReportStore.cs" />
     <Compile Include="WordPackage.cs" />
+    <Compile Include="ChatDocuments.cs" />
+    <Reference Include="System.Xml.Linq" />
+    <Compile Include="ChatMarkdown.cs" />
+    <Compile Include="OfficePackage.cs" />
+    <Compile Include="SlidePackage.cs" />
+    <Compile Include="SheetCalculation.cs" />
+    <Compile Include="SheetCharts.cs" />
+    <Compile Include="SlideArt.cs" />
+    <Compile Include="ChatPdf.cs" />
     <Compile Include="ReviewStore.cs" />
     <Compile Include="ReviewSidebar.cs" />
     <Compile Include="ReportSidebar.cs" />
